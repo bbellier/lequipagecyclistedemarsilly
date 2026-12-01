@@ -509,3 +509,9 @@ td.chk{text-align:center}td.chk input{width:20px;height:20px}
 .md-zh{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}.md-zh b{font:800 16px var(--display);color:var(--red)}
 .md-zd{display:grid;gap:4px}.md-zd label{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;align-items:center;font-size:13px;color:var(--muted)}
 .md-zh label{display:grid;gap:2px;font-size:12px;color:var(--muted)}.md-zh b{align-self:end;padding-bottom:10px}
+/* v m : séances types repliables, palette du calendrier par sport */
+.md-td>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:40px}.md-td>summary::-webkit-details-marker{display:none}
+.md-td>summary span{display:grid;gap:1px;flex:1;min-width:0}.md-td>summary b{font-weight:700}
+.md-td>summary::after{content:"";border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--red);transition:transform .2s}.md-td[open]>summary::after{transform:rotate(180deg)}
+.md-td[open]{display:grid;gap:6px}.md-td[open]>summary{margin-bottom:4px}
+.cal-sp{display:block;margin:10px 0 4px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;border-left:4px solid var(--c);padding-left:6px}

@@ -27,7 +27,7 @@
 // =====================================================================
 const SUPABASE_URL = "https://dmhuhkgnrxgxqxgxqxkf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H07oICbFso7EE1EIz8BgjQ_6Pgzm4xo";   // clé publique, faite pour être visible
-const VERSION = "2026-12-01l";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
+const VERSION = "2026-12-01m";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
 const CLUB = "L'Équipage Cycliste de Marsilly";
 
 const configOK = !SUPABASE_URL.includes("A_REMPLACER") && !SUPABASE_KEY.includes("A_REMPLACER");
@@ -741,7 +741,8 @@ function secRegles(){const M_=MD.m,tot=M_.tri.N+M_.tri.V+M_.tri.CAP;
       <div class="md-zi">${pc("fc","% FC seuil")}${pc("fcm","% FC max")}</div></div>`}).join("")}</div>`}
 const KT=[["fond","Fond"],["spe","Spécifique"],["both","Fond/Spécifique"]];
 function secSeances(){const T=MD.types;
-  const carte=(t,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
+  const carte=(t,i)=>`<details class="md-type md-td" data-md-open="${i}"${MDX.op?.[i]?" open":""}><summary><span><b data-md-nm="types.${i}">${esc(t.nom||"Sans nom")}</b><small>${esc(SPT.find(x=>x[0]===t.s)?.[1]||t.s)} | ${fm(totType(t))}${t.cle?" | clé":""}</small></span></summary>
+    <div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
     <div class="md-type-g"><select data-md="types.${i}.s">${SPT.map(([k,l])=>`<option value="${k}"${t.s===k?" selected":""}>${l}</option>`).join("")}</select>
       ${t.st?`<span class="md-in">${totType(t)} min</span>`:`<label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d??45}">min</label>`}
       <label class="md-ck"><input type="checkbox" data-md="types.${i}.cle" data-bool${t.cle?" checked":""}> clé</label></div>
@@ -754,7 +755,7 @@ function secSeances(){const T=MD.types;
         <label>Intensité<select data-md="${p}.i">${optI(b.i,MD)}</select></label>
         ${b.b==="exo"?`<label>Récup entre<span class="md-in"><input type="number" data-md="${p}.r" data-num value="${b.r??2}">min</span></label>`:""}</div></div>`}).join("")}
       <button type="button" class="btn sec small" data-md-addbl="${i}">+ Bloc</button></div>`:ligneTxt(`types.${i}.c`,"Contenu : EF, continu souple, 5×300…")}
-    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small><small class="en-cible" data-md-cib="types.${i}">${esc(avecCfg(MD,()=>cible(ALEX,null,txtType(t))))}</small></div>`;
+    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small><small class="en-cible" data-md-cib="types.${i}">${esc(avecCfg(MD,()=>cible(ALEX,null,txtType(t))))}</small></details>`;
   const bloc=(k,titre,txt)=>{const l=T.map((t,i)=>[t,i]).filter(([t])=>(t.k||"fond")===k);return`<div class="card"><div class="en-ttl"><h2>${titre}</h2><span class="pill">${l.length}</span></div><span class="hint">${txt}</span>${l.map(([t,i])=>carte(t,i)).join("")}<button type="button" class="btn sec" data-md-add="types" data-md-k="${k}">+ Séance</button></div>`};
   return bloc("spe","Séances spécifiques","Le plan en place une par semaine et par sport : intensités vite ou tempo en Fond, seuil en Fond + rythme, rythme d'objectif ensuite. Échauffement et retour au calme s'ajustent au temps de la séance.")
     +bloc("fond","Séances de fond","Le plan les utilise les autres jours (sauf les séances clés, réservées au calendrier). Sans séance de fond pour un sport : « facile ».")
@@ -780,6 +781,7 @@ function barreH(){return mdSale()?`<span><b>Modifications non enregistrées</b><
   :`<span><b>Modèle enregistré</b><small>Il s'applique à chaque plan généré (fiche › Enregistrer).</small></span>`}
 // Met à jour la barre, l'exemple et les aperçus sans redessiner les champs (le curseur reste en place)
 function mdMaj(){const b=$("#md-bar");if(b){b.className="md-bar"+(mdSale()?" sale":"");b.innerHTML=barreH()}const x=$("#md-ex");if(x)x.innerHTML=exempleH();
+  document.querySelectorAll("[data-md-nm]").forEach(el=>{el.textContent=getP(MD,el.dataset.mdNm)?.nom||"Sans nom"});
   document.querySelectorAll("[data-md-cib]").forEach(el=>{el.textContent=avecCfg(MD,()=>cible(ALEX,null,txtType(getP(MD,el.dataset.mdCib))))});
   document.querySelectorAll("[data-md-prev]").forEach(el=>{const p=el.dataset.mdPrev;el.textContent=avecCfg(MD,()=>/^types\.\d+$/.test(p)?clair(txtType(getP(MD,p))):clair(getP(MD,p)||""))});
   const t=document.querySelector('[data-en-top="modele"]');if(t)t.textContent="Mon modèle"+(mdSale()?" •":"")}
@@ -798,6 +800,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.mdUp){const[i,j]=d.mdUp.split(":").map(Number),l=MD.types[i].bl;[l[j-1],l[j]]=[l[j],l[j-1]];return re()}
   if(d.mdK2){const[i,k]=d.mdK2.split(":");MD.types[+i].k=k;return re()}
   if(d.mdSt){const[i,v]=d.mdSt.split(":");const ty=MD.types[+i];ty.st=v==="1";if(!ty.st&&!ty.c)ty.c="EF";if(ty.st&&!ty.bl?.length)ty.bl=BL(1,+ty.d>30?+ty.d-25:10,"EF",2);return re()}
+  if(d.mdAdd==="types")(MDX.op??={})[MD.types.length]=true;   // nouvelle séance : ouverte
   if(d.mdAdd){(MD[d.mdAdd]??=[]).push(NEUF[d.mdAdd](d.mdK));re();const l=document.querySelectorAll(`[data-md^="${d.mdAdd}.${MD[d.mdAdd].length-1}"]`)[0];l?.focus();l?.select?.();return}
   if(d.mdDel){const p=d.mdDel.split("."),i=+p.pop(),arr=getP(MD,p.join("."));if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Sûr ?";return}arr.splice(i,1);return re()}
   if(d.mdIc!==undefined){const h=MD.habits[+d.mdIc],k=Object.keys(HIC);h.ic=k[(k.indexOf(h.ic)+1)%k.length];return re()}
@@ -824,6 +827,7 @@ const demandesRep=id=>{const l=D.drp.filter(x=>x.membre_id===id&&x.statut==="en_
 document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-drp-ok],[data-drp-ko]");if(!b||!b.closest("#coach"))return;e.stopPropagation();const okk=b.dataset.drpOk!==undefined,x=D.drp.find(y=>y.id==(b.dataset.drpOk||b.dataset.drpKo));if(!x)return;occupe(b,true);
   try{if(okk){const a=athOf(x.membre_id),al={...(a?.allures||{}),[x.cle]:x.valeur};await q(sb.from("entrainement_athletes").update({allures:al}).eq("membre_id",x.membre_id),"Repère");if(a)a.allures=al;C.draft=null}
     await q(sb.from("demandes_reperes").update({statut:okk?"acceptee":"refusee",traite_le:new Date().toISOString()}).eq("id",x.id),"Demande");toast(okk?`${x.nom} mis à jour`:"Demande refusée");await rel()}catch(er){occupe(b,false)}},true);
+document.addEventListener("toggle",e=>{const o=e.target?.dataset?.mdOpen;if(o!=null)(MDX.op??={})[o]=e.target.open},true);   // séance type ouverte ou fermée : gardé au réaffichage
 // =====================================================================
 // COACH › FICHE › CALENDRIER : glisser une séance type sur un jour, déplacer une séance, compteurs par semaine
 // =====================================================================
@@ -835,7 +839,7 @@ function coachCal(id){const t0=auj(),m0=C.cal||(C.cal=new Date(t0.getFullYear(),
   const sem=[];for(let d=deb;d<=fin;d=addD(d,7))sem.push(d);
   const etat=(v,c,tol)=>c==null?"":Math.abs(v-c)<=tol?"ok":v<c?"bas":"haut";
   return`<div class="card cal-pal"><div class="en-ttl"><h2>Séances types</h2><span class="hint">${C.pick!=null?"Touche un jour pour la poser":"Glisse sur un jour, ou touche puis touche un jour"}</span></div>
-    <div class="cal-types">${T.map((t,i)=>`<button type="button" draggable="true" class="cal-t" data-cal-type="${i}" aria-pressed="${C.pick===i}" style="--c:${SPC[t.s]||SPC.Autre}"><b>${esc(t.nom)}</b><small>${esc(fm(dur(txtType(t))||+t.d||0))}${t.cle?" | clé":""}</small></button>`).join("")||`<span class="hint">Ajoute des séances types dans Mon modèle › Séances.</span>`}</div></div>
+    ${SPT.map(([k,l])=>{const g=T.map((t,i)=>[t,i]).filter(([t])=>(SPT.some(x=>x[0]===t.s)?t.s:"Autre")===k);return g.length?`<b class="cal-sp" style="--c:${SPC[k]||SPC.Autre}">${l}</b><div class="cal-types">${g.map(([t,i])=>`<button type="button" draggable="true" class="cal-t" data-cal-type="${i}" aria-pressed="${C.pick===i}" style="--c:${SPC[t.s]||SPC.Autre}"><b>${esc(t.nom)}</b><small>${esc(fm(dur(txtType(t))||+t.d||0))}${t.cle?" | clé":""}</small></button>`).join("")}</div>`:""}).join("")||`<span class="hint">Ajoute des séances types dans Mon modèle › Séances.</span>`}</div>
   <div class="cal-nav"><button type="button" class="btn sec small" data-cal-m="-1">‹</button><b>${m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</b><button type="button" class="btn sec small" data-cal-m="1">›</button></div>
   <div class="cal">${WK.map(x=>`<span class="cal-j">${x}</span>`).join("")}
   ${sem.map(lun=>{const l=ses.filter(s=>{const d=pd(s.date);return d>=lun&&d<addD(lun,7)&&!/OBJECTIF/.test(s.texte)}),c=cib[iso(lun)],tot=l.reduce((t,s)=>t+(s.duree||0),0),q=l.filter(s=>(s.effort||0)>=5).length;
