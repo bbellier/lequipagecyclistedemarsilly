@@ -27,7 +27,7 @@
 // =====================================================================
 const SUPABASE_URL = "https://dmhuhkgnrxgxqxgxqxkf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H07oICbFso7EE1EIz8BgjQ_6Pgzm4xo";   // clé publique, faite pour être visible
-const VERSION = "2026-12-01i";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
+const VERSION = "2026-12-01j";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
 const CLUB = "L'Équipage Cycliste de Marsilly";
 
 const configOK = !SUPABASE_URL.includes("A_REMPLACER") && !SUPABASE_KEY.includes("A_REMPLACER");
@@ -239,12 +239,12 @@ const CFG0={xpBase:5,xpDiv:10,xpWeek:30,xpHab:5,orangeUp:2,bonusDown:2,fatOrange
 // Modèle de prépa : chaque nombre utilisé par le générateur de plan (modifiable dans Coach › Modèle de prépa)
 CFG0.m={vol:{deb:60,int:68,conf:75},pic:105,recupN:4,recupPct:70,spec:35,taper1:75,taperFin:55,taperSeul:60,qual:20,longC:32,longV:50,
   tri:{N:20,V:50,CAP:30},pf:5,midi:60,renfo:30,maxSes:{deb:4,int:5,conf:6},vise:50,minD:{CAP:30,V:60,N:30},vmaEF:70,vma5k:93,
-  zfc:{souple:[65,75],EF:[75,85],tempo:[86,92],seuil:[93,100],"allure course":[88,95],vite:[100,106]},zfcm:{souple:[60,68],EF:[68,78],tempo:[80,86],seuil:[87,92],"allure course":[82,90],vite:[92,100]}};
+  zones:{I1:{fc:[60,75],fcm:[55,68]},I2:{fc:[75,85],fcm:[68,78]},I3:{fc:[86,92],fcm:[79,86]},I4:{fc:[93,100],fcm:[87,92]},I5:{fc:[100,103],fcm:[92,97]},I6:{fc:[103,106],fcm:[97,100]},I7:{fc:[0,0],fcm:[0,0]}},cssEF:115,c10:96};
 // Séances de qualité par phase : [Base, Base 2, Spécifique, Affûtage]
 CFG0.q={CAP:["dont 6×(1' vite / 1' lent)","dont 3×8' seuil","dont 3×12' allure course","dont 3×5' allure course"],V:["dont 3×10' tempo","dont 3×12' seuil","dont 2×20' allure course","dont 3×8' allure course"],N:["éducatifs + 8×100","5×300","4×400 allure course","4×100 allure course"]};
 // Bibliothèque de séances types (calendrier, qualité), indicateurs des athlètes, 3 dernières séances avant l'objectif, messages personnalisés
 // Fond : séance continue. Spécifique : échauffement, effort, retour au calme ; ph = phases où le générateur la place (0 Fond, 1 Fond + rythme, 2 Prépa objectif, 3 Affûtage)
-const TF=(nom,s,d,c,cle)=>({nom,s,k:"fond",d,c,cle:!!cle}),TS=(nom,s,n,w,i,r,ph)=>({nom,s,k:"spe",st:true,ech:15,n,w,i,r,rac:10,ph,cle:false}),TL=(nom,s,d,c,ph)=>({nom,s,k:"spe",st:false,d,c,ph,cle:false});
+const TF=(nom,s,d,c,cle)=>({nom,s,k:"fond",st:false,d,c,cle:!!cle}),TS=(nom,s,n,w,i,r)=>({nom,s,k:"spe",st:true,ech:15,n,w,i,r,rac:10,cle:false}),TL=(nom,s,d,c)=>({nom,s,k:"spe",st:false,d,c,cle:false});
 CFG0.types=[TF("Footing","CAP",45,"EF"),TF("Sortie longue course","CAP",90,"EF",1),TF("Vélo","V",90,"EF"),TF("Sortie longue vélo","V",180,"EF",1),TF("Natation","N",45,"continu souple"),TF("Renfo","Renfo",30,"+ gainage"),TF("Enchaînement","V",90,"EF + CAP 20' enchaînée",1),
   TS("Fractionné court","CAP",6,1,"vite",1,[0]),TS("Seuil course","CAP",3,8,"seuil",2,[1]),TS("Allure objectif course","CAP",3,12,"allure course",3,[2]),TS("Rappel allure course","CAP",3,5,"allure course",2,[3]),
   TS("Tempo vélo","HT",3,10,"tempo",5,[0]),TS("Seuil vélo","HT",3,12,"seuil",4,[1]),TS("Allure objectif vélo","V",2,20,"allure course",5,[2]),TS("Rappel allure vélo","V",3,8,"allure course",3,[3]),
@@ -286,12 +286,12 @@ const INFO={goals:"Le principal fixe la fin du plan. Les autres : semaine allég
 // Lexique : chaque terme s'ouvre avec (i)
 const GLO0=[["EF","facile","Tu peux parler sans être essoufflé. C'est la majorité de l'entraînement."],["souple","tranquille","Encore plus facile que facile."],
   ["tempo","rythme soutenu","Tu peux encore dire quelques mots, pas plus."],["seuil","rythme dur","Tu ne peux plus parler. Tenable environ 30 min."],
-  ["allure course","rythme d'objectif","Le rythme prévu le jour de l'objectif."],["vite","vite","Presque à fond, sur un temps court."],
+  ["allure course","rythme d'objectif","Le rythme prévu le jour de l'objectif."],["vite","vite","Presque à fond, sur un temps court."],["anaérobie","très vite","30 s à 2 min, presque au maximum."],["sprint","sprint","Moins de 20 s, à fond."],
   ["×","séries","3×8 min : 3 efforts de 8 min, avec quelques minutes faciles entre chaque."],
   ["HT","vélo d'intérieur","Home trainer ou vélo de salle."],["éducatifs","exercices de technique","Exercices pour nager mieux : jambes seules, un bras après l'autre, respiration…"],
   ["enchaînée","juste après","Tu cours dès la fin du vélo, sans pause."],["Renfo","renfo","Gainage, squats, fentes, pompes. Sans matériel."],
   ["Activation","réveil musculaire","Séance courte avec quelques accélérations, la veille de l'objectif."],["clé","séance clé","La plus importante de la semaine : ne la saute pas."]];
-const GLO=()=>CFG.glo||GLO0;
+const GLO=()=>GLO0;   // mots fixes (plus d'édition)
 const lex=k=>GLO().find(g=>g[0]===k)?.[1]||GLO0.find(g=>g[0]===k)?.[1]||k;   // mot affiché pour un terme technique
 const maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const momentDe=(id,s)=>{const J=athOf(id)?.jours_detail||{},di=(pd(s.date).getDay()+6)%7;return(/^Renfo/.test(s.texte)?J[di]?.r:J[di]?.m)||""};
@@ -303,36 +303,46 @@ const MOT=()=>[[/éducatifs/g,lex("éducatifs")],[/continu souple/g,`nage ${lex(
 const parts=t=>String(t||"").split(/ \+ (?=(?:N|V|HT|CAP|Renfo) )/);   // « N 40' : éducatifs + 8×100 » reste une seule partie
 const mots=t=>MOT().reduce((x,[r,n])=>x.replace(r,n),String(t||""));
 const clair=t=>mots(parts(t).map(g=>g.replace(/^N /,"Natation ").replace(/^V /,"Vélo ").replace(/^HT /,"Vélo d'intérieur ").replace(/^CAP /,"Course ")).join(" + ")).replace(/(\d+)'/g,"$1 min").replace(/ : /," | ");
-const ZL=new Proxy({},{get:(o,k)=>lex(k)}),ZL0={"allure course":1,souple:1,EF:1,tempo:1,seuil:1,vite:1};   // ZL.seuil → mot affiché (lexique)
+const ZL=new Proxy({},{get:(o,k)=>lex(k)}),ZL0={"allure course":1,souple:1,EF:1,tempo:1,seuil:1,"anaérobie":1,sprint:1,vite:1};
+// Zones I1 à I7 : intensité → zone ; % FC seuil et % FC max par zone (Mon modèle › Règles › Zones), et ce que la zone évoque par sport
+const ZI={souple:"I1",EF:"I2",tempo:"I3",seuil:"I4","allure course":"I3",vite:"I5","anaérobie":"I6",sprint:"I7"};
+const ZDESC={I1:["Récupération","footing très lent","tourner les jambes","nage souple"],I2:["Endurance","on parle facilement","sortie longue","nage continue facile"],I3:["Tempo","rythme marathon à semi","soutenu sur le plat","nage soutenue"],
+  I4:["Seuil","rythme 10 km, tenable 30 à 60 min","effort type contre-la-montre 1 h","allure CSS"],I5:["VMA","rythme 3 000 à 5 000 m, 3 à 8 min","efforts de 3 à 8 min à fond","100 à 200 m rapides"],I6:["Anaérobie","30 s à 2 min très vite","côtes courtes à bloc","25 à 50 m très vite"],I7:["Sprint","moins de 20 s à fond","sprint","15 m à fond"]};   // ZL.seuil → mot affiché (lexique)
 // Repères d'allure (colonne entrainement_athletes.allures)
-const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
+const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["c_10","Course | à fond sur 10 km","min/km","5:05"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
 const mmss=s=>{const m=String(s??"").trim().match(/^(\d+)(?:\s*[:'h,.]\s*(\d{1,2}))?/);return m?+m[1]*60+(+(m[2]||0)):null};
 const fmss=x=>{const r=Math.round(x);return`${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`};
 const TRI={S:[.75,20,5],M:[1.5,40,10],L:[1.9,90,21.1],XL:[3.8,180,42.2]};
 // Allures par intensité : course et natation en s/km ou s/100 m, vélo en km/h
 function zones(al,G){al=al||{};const Z={},tri=G?.sport==="tri"?TRI[G.distance]:null;
-  let E=mmss(al.c_ef),M=mmss(al.c_max);const vma=+String(al.vma||"").replace(",",".")||null;if(vma){M??=3600/(vma*CFG.m.vma5k/100);E??=3600/(vma*CFG.m.vmaEF/100)}   // VMA → allures si non saisies
+  let E=mmss(al.c_ef),M=mmss(al.c_max)||(mmss(al.c_10)?mmss(al.c_10)*CFG.m.c10/100:null);const vma=+String(al.vma||"").replace(",",".")||null;if(vma){M??=3600/(vma*CFG.m.vma5k/100);E??=3600/(vma*CFG.m.vmaEF/100)}   // VMA → allures si non saisies
   if(E||M){E??=M*1.25;M??=E*.82;const d=G?.sport==="run"?+G.distance||10:tri?tri[2]:10,rc=M*Math.pow(d/5,.06)*(tri?1.05:1);
-    Z.c={u:"/km",EF:E,souple:E*1.06,tempo:M+.5*(E-M),seuil:M+.2*(E-M),vite:M*.95,"allure course":rc,v:3600/E}}
+    Z.c={u:"/km",EF:E,souple:E*1.06,tempo:M+.5*(E-M),seuil:M+.2*(E-M),vite:M*.95,"anaérobie":M*.88,"allure course":rc,v:3600/E}}
   E=+String(al.v_ef||"").replace(",",".")||null;M=+String(al.v_max||"").replace(",",".")||null;if(E||M){E??=M/1.22;M??=E*1.22;const d=G?.sport==="bike"?+G.distance||100:tri?tri[1]:100,k=d<=40?.75:d<=90?.5:d<=150?.3:.15;
-    Z.v={u:" km/h",EF:E,souple:E*.9,tempo:E+.5*(M-E),seuil:E+.85*(M-E),vite:M*1.08,"allure course":E+k*(M-E),v:E}}
-  E=mmss(al.n_ef);M=mmss(al.n_max);const css=mmss(al.i_css);if(css&&!E&&!M){M=css*.97;E=css*1.15}   // CSS → allures natation si non saisies
-  if(E||M){E??=M*1.2;M??=E*.83;Z.n={u:"/100 m",EF:E,souple:E*1.05,tempo:M+.5*(E-M),seuil:M+.25*(E-M),vite:M-3,"allure course":M+(tri&&tri[0]>=1.9?.55:.3)*(E-M),v:6/E*1000}}
+    Z.v={u:" km/h",EF:E,souple:E*.9,tempo:E+.5*(M-E),seuil:E+.85*(M-E),vite:M*1.08,"anaérobie":M*1.2,"allure course":E+k*(M-E),v:E}}
+  E=mmss(al.n_ef);M=mmss(al.n_max);const css=mmss(al.i_css);if(css&&!E&&!M){M=css*.97;E=css*CFG.m.cssEF/100}   // CSS → allures natation si non saisies
+  if(E||M){E??=M*1.2;M??=E*.83;Z.n={u:"/100 m",EF:E,souple:E*1.05,tempo:M+.5*(E-M),seuil:M+.25*(E-M),vite:M-3,"anaérobie":M-7,"allure course":M+(tri&&tri[0]>=1.9?.55:.3)*(E-M),v:6/E*1000}}
   const ob=al.i_obj,sp=G?.sport==="run"?"c":G?.sport==="bike"?"v":null;if(ob&&sp&&Z[sp]){const v=sp==="v"?+String(ob).replace(",","."):mmss(ob);if(v)Z[sp]["allure course"]=v}   // rythme d'objectif saisi
   return Z}
 // Fréquence cardiaque visée : % de la FC seuil (course ou vélo), sinon % de la FC max (Mon modèle › Règles › Zones cardio)
-function fcZ(al,k,x){al=al||{};if(k==="n")return"";const s=+(k==="v"?al.i_fcseuilv||al.i_fcseuil*.95:al.i_fcseuil)||0,mx=+al.i_fcmax||0,z=s?CFG.m.zfc?.[x]:mx?CFG.m.zfcm?.[x]:null;
-  if(!z)return"";const b=s||mx;return`${Math.round(b*z[0]/100)}–${Math.round(b*z[1]/100)} bpm`}
+const zoneDe=(x,G)=>x==="allure course"?(G?.sport==="run"&&+G.distance<=10?"I4":"I3"):ZI[x]||"I2";
+function fcZ(al,k,x,G){al=al||{};if(k==="n")return"";const s=+(k==="v"?al.i_fcseuilv||al.i_fcseuil*.95:al.i_fcseuil)||0,mx=+al.i_fcmax||0,Z0=CFG.m.zones?.[zoneDe(x,G)],z=s?Z0?.fc:mx?Z0?.fcm:null;
+  if(!z||!z[1])return"";const b=s||mx;return`${Math.round(b*z[0]/100)}–${Math.round(b*z[1]/100)} bpm`}
 const zf=(z,k)=>z.u===" km/h"?`${dec(z[k],z[k]<10?1:0)} km/h`:`${fmss(z[k])}${z.u}`;
 const ZK=["EF","tempo","seuil","allure course"],ZN={c:"Course",v:"Vélo",n:"Natation"};
 const paceH=(al,G)=>{const Z=zones(al,G),k=Object.keys(Z);return k.length?`<div class="en-pace"><span></span>${["EF","seuil","allure course"].map(x=>`<span class="hint">${ZL[x]}</span>`).join("")}${k.map(s=>`<b>${ZN[s]}</b>${["EF","seuil","allure course"].map(x=>`<span>${zf(Z[s],x)}</span>`).join("")}`).join("")}</div>`:`<span class="hint">Renseigne au moins une allure pour voir les repères.</span>`};
+// Cible principale d'une séance pour les aperçus : « I4 ≈ 4:28/km | 155–162 bpm »
+const KI=["sprint","anaérobie","vite","allure course","seuil","tempo","souple"];
+function cible(al,G,t){t=String(t||"");const m=t.match(/^(N|V|HT|CAP) /);if(!m)return"";const k=DK[m[1]],st=t.match(/×\d+' (.+?) récup|, \d+' (.+?), \d+' EF$/),x=(st&&Object.keys(ZL0).find(y=>(st[1]||st[2]||"").startsWith(y)))||KI.find(y=>new RegExp(`\\b${y}\\b`).test(t))||"EF";
+  const z=zones(al,G)[k],p=x==="sprint"?"":z&&z[x]?zf(z,x):"",c=fcZ(al,k,x,G);return`${zoneDe(x,G)} ${INT.find(y=>y[0]===x)?.[1]||x}${p||c?" ≈ "+[p,c].filter(Boolean).join(" | "):""}`}
+const cibleDe=(id,t)=>{const a=athOf(id);return a?cible(a.allures,mainG(goalsOf(id)),t):""};
 // Détail d'une séance : déroulé, allures, distance estimée, lexique
 const DK={N:"n",V:"v",HT:"v",CAP:"c"};
 const fmn=m=>m>=60?fm(m):`${m} min`;
 function detailH(s,id){const a=athOf(id),G=mainG(goalsOf(id)),Z=zones(a?.allures,G),t=s.texte,L=[];let km=0;
   if(/OBJECTIF/.test(t))return`<h2 style="text-transform:none">${esc(t.replace("OBJECTIF : ","Objectif : "))}</h2><span class="hint">Le jour J. Échauffe-toi 15 à 20 min, pars prudemment, mange et bois tôt.</span>`;
   parts(t).forEach(g=>{const m=g.match(/^(N|V|HT|CAP|Renfo) (\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!m){L.push(esc(clair(g)));return}const k=DK[m[1]],z=Z[k],d=dur(m[2]),rest=m[3],nm={N:"Natation",V:"Vélo",HT:"Home trainer",CAP:"Course"}[m[1]];
-    if(z)km+=d/60*z.v;const al=x=>{const p=z&&z[x]?zf(z,x):"",c=fcZ(a?.allures,k,x);return p||c?` <b>≈ ${[p,c].filter(Boolean).join(" | ")}</b>`:""};
+    if(z)km+=d/60*z.v;const al=x=>{const p=x==="sprint"?"à fond":z&&z[x]?zf(z,x):"",c=fcZ(a?.allures,k,x,G);return` <b>${zoneDe(x,G)}${p||c?" ≈ "+[p,c].filter(Boolean).join(" | "):""}</b>`};
     const st=rest.match(/^dont (\d+)' (.+?), (?:(\d+)×(\d+)' (.+?) récup (\d+)'|(\d+)' (.+?)), (\d+)' (.+)$/);   // séance construite : échauffement, corps, retour au calme
     if(st){const ech=+st[1],rac=+st[9],ix=x=>Object.keys(ZL0).find(k2=>x.trim().startsWith(k2))||"EF",dit=x=>ix(x)==="vite"?"vite":"au "+ZL[ix(x)],corps=st[3]?`<b>${st[3]} × ${st[4]} min ${dit(st[5])}</b>${al(ix(st[5]))} avec ${st[6]} min faciles entre chaque`:`<b>${st[7]} min ${dit(st[8])}</b>${al(ix(st[8]))}`;
       L.push(`${nm} ${fmn(d)} : ${ech} min faciles pour te chauffer${al("EF")}, puis ${corps}, ${rac} min faciles pour finir.`);return}
@@ -363,7 +373,7 @@ const soften=t=>t.split(" + ").filter((g,i)=>!i||/^(N|CAP|HT|V) |^renfo/i.test(g
 const RAISONS=[["fatigue","Fatigue"],["motivation","Pas motivé·e"],["temps","Pas le temps"],["douleur","Douleur"]],RLAB=Object.fromEntries(RAISONS);
 const RMSG0={fatigue:"La séance suivante sera plus courte.",motivation:"La séance suivante sera un peu plus longue.",temps:"On ne rattrape pas. La suite ne change pas.",douleur:"Repos. Plus de 3 jours : consulte un médecin."};
 // Applique les messages du coach (CFG.msg) par-dessus les textes d'origine
-function appliquerMsg(){for(const k in FEU0)FEU[k][2]=CFG.msg?.["feu_"+k]||FEU0[k][2];for(const k in RMSG0)RMSG[k]=CFG.msg?.["r_"+k]||RMSG0[k]}
+function appliquerMsg(){for(const k in FEU0)FEU[k][2]=FEU0[k][2];for(const k in RMSG0)RMSG[k]=RMSG0[k]}   // messages d'origine
 const RMSG={fatigue:"La séance suivante sera plus courte.",motivation:"La séance suivante sera un peu plus longue.",temps:"On ne rattrape pas. La suite ne change pas.",douleur:"Repos. Plus de 3 jours : consulte un médecin."};
 const boost=(t,plus)=>t.replace(/^(N|CAP|HT|V) (\d+h\d*|\d+')/,(m0,dsc,d0)=>`${dsc} ${fm(dur(d0)+plus)}`);
 // Séance suivante selon le ressenti du jour : douleur ou feu rouge → repos ; fatigue ou feu orange → plus courte ; manque de motivation → un peu plus longue
@@ -388,25 +398,29 @@ function gen(a,goals,offs){const M_=CFG.m,G=mainG(goals),st0=monday(pd(a.debut))
   // Préférences par jour (jours_detail) : s = sports possibles (vide = tous), m = moment, r = renfo (moment) ; midi = 1h max
   const JD=a.jours_detail||{},ok=(di,k)=>{const l=JD[di]?.s;return!l?.length||l.includes(k==="HT"?"V":k)},RF=[0,1,2,3,4,5,6].filter(di=>JD[di]?.r),srt=k=>l=>[...l.filter(d=>ok(d,k)),...l.filter(d=>!ok(d,k))];
   const weeks=ph.map((x,i)=>{const m=Math.max(vol[i]*60*.5,vol[i]*60-(x==="Course"?0:M_.renfo*RF.length)),ses=[],q2=!["Récup","Course"].includes(x),g=x==="Base 1"||x==="Base"?0:x==="Base 2"?1:x==="Spécifique"?2:3;
-    const QT=(sp0,d)=>{const L0=(CFG.types||[]).filter(t=>t.k==="spe"&&(sp0==="V"?["V","HT"].includes(t.s):t.s===sp0)),L1=L0.filter(t=>(t.ph||[]).includes(g)),t=(L1.length?L1:L0)[i%Math.max(1,(L1.length?L1:L0).length)];
+    const intDe=t=>t.st?t.i:KI.find(y=>new RegExp(`\\b${y}\\b`).test(t.c||""))||"EF",PI=[["vite","tempo","anaérobie","sprint"],["seuil","tempo"],["allure course"],["allure course","seuil"]][g];
+    const deSport=(t,sp0)=>sp0==="V"?["V","HT"].includes(t.s):t.s===sp0;
+    const QT=(sp0,d)=>{const L0=(CFG.types||[]).filter(t=>["spe","both"].includes(t.k)&&deSport(t,sp0)),L1=L0.filter(t=>PI.includes(intDe(t))),t=(L1.length?L1:L0)[i%Math.max(1,(L1.length?L1:L0).length)];
       if(!t){const c=CFG0.q[sp0==="HT"?"V":sp0][g];return sp0==="N"?`N ${fm(d)} : ${c}`:`${sp0==="V"?"HT":sp0} ${fm(d)} ${c}`}
       if(!t.st)return t.s==="N"?`N ${fm(d)} : ${t.c}`:`${t.s} ${fm(d)} ${t.c}`;
       const corps=+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0,reste=Math.max(15,d-corps),ech=Math.max(10,r5(reste*.6)),rac=Math.max(5,reste-ech);   // échauffement et retour au calme ajustés au temps de la séance
       return txtType({...t,ech,rac})};
+    let nf=0;const FT=(sp0,d,def)=>{const L=(CFG.types||[]).filter(t=>["fond","both"].includes(t.k)&&!t.cle&&deSport(t,sp0));if(!L.length)return def;const t=L[(i+nf++)%L.length];
+      if(!t.st)return t.s==="N"?`N ${fm(d)} : ${t.c||"continu souple"}`:`${t.s} ${fm(d)} ${t.c||"EF"}`;const corps=+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0,reste=Math.max(15,d-corps),ech=Math.max(10,r5(reste*.6));return txtType({...t,ech,rac:Math.max(5,reste-ech)})};
     const others=srt(sp==="run"?"CAP":sp==="bike"?"V":"N")(days.filter(d=>d!==L)),after=days.includes((L+1)%7)&&ok((L+1)%7,"CAP")?(L+1)%7:null,add=(di,t,mn,cle)=>ses.push({di,t,min:mn,cle});
     if(sp==="run"){const lg=Math.min(km<=10?80:km<=21?110:km<=42?150:Math.min(240,150+(km-42)*3),m*M_.longC/100),n=others.length-1;add(L,`CAP ${fm(r5(lg))} EF`,r5(lg),true);
-      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("CAP",d):`CAP ${fm(d)} EF`,d,q2)}others.slice(1).forEach(di=>{const d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,`CAP ${fm(d)} EF`,d,false)})}
+      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("CAP",d):`CAP ${fm(d)} EF`,d,q2)}others.slice(1).forEach(di=>{const d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,FT("CAP",d,`CAP ${fm(d)} EF`),d,false)})}
     else if(sp==="bike"){const lg=Math.min(Math.min(420,Math.max(120,km*2.2)),m*M_.longV/100),n=others.length-1;add(L,`V ${fm(r5(lg))} EF`,r5(lg),true);
-      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("V",d):`V ${fm(d)} souple`,d,q2)}others.slice(1).forEach((di,j)=>{const rf=!RF.length&&j===n-1&&g<2,d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,rf?`Renfo ${M_.renfo}' + gainage`:`V ${fm(d)} EF`,rf?M_.renfo:d,false)})}
+      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("V",d):`V ${fm(d)} souple`,d,q2)}others.slice(1).forEach((di,j)=>{const rf=!RF.length&&j===n-1&&g<2,d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,rf?`Renfo ${M_.renfo}' + gainage`:FT("V",d,`V ${fm(d)} EF`),rf?M_.renfo:d,false)})}
     else{const sh={N:M_.tri.N/100,V:M_.tri.V/100,CAP:M_.tri.CAP/100},k={Natation:"N",Vélo:"V","Course à pied":"CAP"}[a.point_faible];if(k){sh[k]+=M_.pf/100;sh[k==="V"?"CAP":"V"]-=M_.pf/100}
       const rot=others.filter(d=>d!==after).map((d,j)=>[d,["N","CAP","V","N","CAP"][j%5]]);
       rot.forEach((r,j)=>{if(ok(r[0],r[1]))return;const l=rot.findIndex((z,y)=>y>j&&ok(r[0],z[1])&&ok(z[0],r[1]));if(l>0)[r[1],rot[l][1]]=[rot[l][1],r[1]];else r[1]=["N","CAP","V"].find(k2=>ok(r[0],k2))||r[1]});   // sport du jour selon les préférences
       const nN=rot.filter(r=>r[1]==="N").length||1,nV=rot.filter(r=>r[1]==="V").length,nC=rot.filter(r=>r[1]==="CAP").length;
       const Vt=m*sh.V,Ct=m*sh.CAP,brick=r5(Math.min(G.distance==="XL"?60:45,Math.max(10,Ct*.15))),vL=r5(nV?Vt*.7:Vt),cL=after!=null?r5((Ct-brick)*.45):0;
       add(L,`V ${fm(vL)} EF + CAP ${fm(brick)} enchaînée`,vL+brick,true);if(after!=null)add(after,`CAP ${fm(cL)} EF`,cL,true);let qN=0,qC=0,qV=0;
-      rot.forEach(([di,kk])=>{if(kk==="N"){const d=r5(m*sh.N/nN);add(di,!qN&&q2?QT("N",d):`N ${fm(d)} : continu souple`,d,!qN);qN=1}
-        else if(kk==="CAP"){const d=r5((Ct-brick-cL)/Math.max(1,nC));add(di,!qC&&q2?QT("CAP",d):`CAP ${fm(d)} EF`,d,false);qC=1}
-        else{const d=r5((Vt-vL)/Math.max(1,nV));add(di,!qV&&q2?QT("V",d):`V ${fm(d)} EF`,d,false);qV=1}})}
+      rot.forEach(([di,kk])=>{if(kk==="N"){const d=r5(m*sh.N/nN);add(di,!qN&&q2?QT("N",d):FT("N",d,`N ${fm(d)} : continu souple`),d,!qN);qN=1}
+        else if(kk==="CAP"){const d=r5((Ct-brick-cL)/Math.max(1,nC));add(di,!qC&&q2?QT("CAP",d):FT("CAP",d,`CAP ${fm(d)} EF`),d,false);qC=1}
+        else{const d=r5((Vt-vL)/Math.max(1,nV));add(di,!qV&&q2?QT("V",d):FT("V",d,`V ${fm(d)} EF`),d,false);qV=1}})}
     // sport non souhaité ce jour → autre sport possible, durée équivalente ; midi → 1h max (hors sortie longue)
     ses.forEach((s,j)=>{const mm=s.t.match(/^(N|V|HT|CAP) (\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!mm||parts(s.t).length>1)return;let k=mm[1],d=dur(mm[2]),t=s.t;
       if(!ok(s.di,k)){const al=["CAP","V","N"].find(z=>ok(s.di,z)),q=/dont|×/.test(mm[3]);d=r5(d*({CAP:{V:1.3,N:.8},V:{CAP:.7,N:.6},HT:{CAP:.7,N:.6},N:{V:1.4,CAP:1}}[k][al]||1));k=al;
@@ -423,15 +437,16 @@ function gen(a,goals,offs){const M_=CFG.m,G=mainG(goals),st0=monday(pd(a.debut))
   return weeks}
 
 // ---------- données ----------
-let D={ath:[],obj:[],off:[],ses:[],res:[],ref:[],dem:[]};
+let D={ath:[],obj:[],off:[],ses:[],res:[],ref:[],dem:[],drp:[]};
 E.charger=async()=>{if(!sb)return;const t=n=>sb.from(n).select("*").then(r=>r.error?[]:r.data||[],()=>[]);
-  const [rg,ath,obj,off,ses,res,ref,dem]=await Promise.all(["reglages_entrainement","entrainement_athletes","objectifs","indisponibilites","seances","ressentis","reflexes_jours","demandes_seances"].map(t));
+  const [rg,ath,obj,off,ses,res,ref,dem,drp]=await Promise.all(["reglages_entrainement","entrainement_athletes","objectifs","indisponibilites","seances","ressentis","reflexes_jours","demandes_seances","demandes_reperes"].map(t));
   CFG=Object.assign(JSON.parse(JSON.stringify(CFG0)),rg[0]?.data||{});const M0=JSON.parse(JSON.stringify(CFG0.m)),m1=CFG.m||{};
   CFG.m={...M0,...m1};for(const k of ["vol","tri","maxSes","minD"])CFG.m[k]={...M0[k],...(m1[k]||{})};CFG.q={...CFG0.q,...(CFG.q||{})};if(!Array.isArray(CFG.glo))CFG.glo=JSON.parse(JSON.stringify(GLO0));CFG.info=CFG.info||{};CFG.msg=CFG.msg||{};CFG.glo.forEach(g=>{if(g[0]==="allure course"&&g[1]==="rythme de course")g[1]="rythme d'objectif"});
-  CFG.m.zfc={...M0.zfc,...(m1.zfc||{})};CFG.m.zfcm={...M0.zfcm,...(m1.zfcm||{})};for(const k of ["types","ind"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));
+  CFG.m.zones={...M0.zones,...(m1.zones||{})};for(const k of ["types","ind"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));
   if(Array.isArray(CFG.fin))CFG.fin={...JSON.parse(JSON.stringify(CFG0.fin)),tri:CFG.fin};else CFG.fin={...JSON.parse(JSON.stringify(CFG0.fin)),...(CFG.fin||{})};
-  CFG.types.forEach(t=>{if(!t.k)t.k=t.st||/dont|×/.test(t.c||"")?"spe":"fond";if(t.k==="spe"&&!Array.isArray(t.ph))t.ph=[0,1,2,3]});   // anciennes séances typesfor(const id of ["obj","vma"])if(!CFG.ind.some(x=>x.id===id))CFG.ind.unshift(JSON.parse(JSON.stringify(CFG0.ind.find(x=>x.id===id))));appliquerMsg();CFG.habits.forEach((h,i)=>{if(!h.id)h.id=REF0[i]&&!CFG.habits.some(x=>x.id===REF0[i])?REF0[i]:"h"+i+"_"+(h.ic||"x")});
-  ref.forEach(r=>{if(r.ref==null&&r.idx!=null)r.ref=REF0[r.idx]});D={ath,obj,off,ses:ses.sort((a,b)=>a.date.localeCompare(b.date)),res,ref,dem:dem.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le)))};
+  CFG.types.forEach(t=>{if(!t.k)t.k=t.st||/dont|×/.test(t.c||"")?"spe":"fond"});   // anciennes séances types
+for(const id of ["obj","vma"])if(!CFG.ind.some(x=>x.id===id))CFG.ind.unshift(JSON.parse(JSON.stringify(CFG0.ind.find(x=>x.id===id))));appliquerMsg();CFG.habits.forEach((h,i)=>{if(!h.id)h.id=REF0[i]&&!CFG.habits.some(x=>x.id===REF0[i])?REF0[i]:"h"+i+"_"+(h.ic||"x")});
+  ref.forEach(r=>{if(r.ref==null&&r.idx!=null)r.ref=REF0[r.idx]});D={ath,obj,off,ses:ses.sort((a,b)=>a.date.localeCompare(b.date)),res,ref,dem:dem.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le))),drp:drp.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le)))};
   if(window.MOCK&&!window.MOCK.enDemo)demo()};
 E.coachVue=()=>!!S.moi?.coach;
 E.apercu=null;const AID=()=>E.apercu??me();
@@ -496,7 +511,7 @@ function coachListe(){const l=D.ath.filter(a=>a.coach_id===me()||S.moi?.coach);
 function membresAjout(){const base=S.complets?.length?S.complets:S.membres;return base.filter(m=>(m.actif??true)&&!athOf(m.id))}
 function coachFiche(){const id=C.sel,a=athOf(id),G=mainG(goalsOf(id));
   let h=`<button class="btn sec small" style="justify-self:start" data-en-back>‹ Mes athlètes</button><div class="en-hero"><div><h2>${esc(prenomDe(id))}</h2><span class="hint">${G?esc(G.titre+" | "+gLabel(G)):""}</span></div><div class="en-j">${G?"J-"+jx(G.date):""}</div></div>
-  <button class="btn sec" data-en-voir="${id}">Voir son onglet Entraînement</button>${demandesCoach(id)}<div class="en-tabs">${[["suivi","Suivi"],["obj","Paramétrage"],["plan","Plan généré"],["cal","Calendrier"]].map(x=>`<button data-en-sub="${x[0]}" aria-selected="${C.sub===x[0]}">${x[1]}</button>`).join("")}</div>`;
+  <button class="btn sec" data-en-voir="${id}">Voir son onglet Entraînement</button>${demandesCoach(id)}${demandesRep(id)}<div class="en-tabs">${[["suivi","Suivi"],["obj","Paramétrage"],["plan","Plan généré"],["cal","Calendrier"]].map(x=>`<button data-en-sub="${x[0]}" aria-selected="${C.sub===x[0]}">${x[1]}</button>`).join("")}</div>`;
   if(C.sub==="suivi")h+=coachSuivi(id);else if(C.sub==="obj")h+=coachObj(id);else if(C.sub==="cal")h+=coachCal(id);else h+=coachPlan(id,a);return h}
 function coachSuivi(id){const s=suiviDe(id),D2=decision(s),cnt=f=>s.fx.filter(x=>x.f===f).length;let h="";
   if(s.wks.length){const mx=Math.max(...s.wks.map(w=>Math.max(w.pl,w.re)))||1;
@@ -536,7 +551,7 @@ function coachObj(id){const d=C.draft||(C.draft=draftDe(id));
   <label>Jour de la sortie longue</label>${chipsH(WK.map((x,i)=>[i,x]),v=>d.jour_long===+v,"data-en-long",v=>!d.jours.includes(+v))}
   <div class="en-ttl"><span class="sect">Préférences par jour</span></div>
   ${[...d.jours].sort((x,y)=>x-y).map(di=>{const j=d.jours_detail?.[di]||{};return`<div class="en-goal"><b>${WL[di]}${di===d.jour_long?" | sortie longue":""}</b>${chipsH([["N","Natation"],["V","Vélo"],["CAP","Course"]],v=>(j.s||[]).includes(v),`data-en-jds="${di}" data-en-v`)}${chipsH([["","Sans préférence"],["matin","Matin"],["midi","Midi"],["soir","Soir"]],v=>(j.m||"")===v,`data-en-jdm="${di}" data-en-v`)}</div>`}).join("")}
-  <div class="en-ttl"><span class="sect">Renforcement musculaire (30 min)</span></div>
+  <div class="en-ttl"><span class="sect">Renforcement musculaire (${CFG.m.renfo} min max)</span></div>
   <div style="display:grid;gap:6px">${WK.map((x,di)=>`<div class="en-rfr"><b>${x}</b>${chipsH([["","Non"],["matin","Matin"],["midi","Midi"],["soir","Soir"]],v=>(d.jours_detail?.[di]?.r||"")===v,`data-en-jdr="${di}" data-en-v`)}</div>`).join("")}</div>
   <label>Niveau</label>${chipsH(LEVEL,v=>d.niveau===v,"data-en-lvl")}
   ${mainG(d.goals).sport==="tri"?`<label>Point faible</label>${chipsH([["Natation","Natation"],["Vélo","Vélo"],["Course à pied","Course"],["Aucun","Aucun"]],v=>d.point_faible===v,"data-en-weak")}`:""}
@@ -559,7 +574,7 @@ function coachPlan(id,a){if(!a)return`<div class="card"><p class="hint" style="m
   ${W.length?`<div class="card"><div class="en-ttl"><h2>Volume par semaine</h2></div><div class="en-fig" style="min-height:200px"><svg id="en-vol"></svg></div><div class="en-leg">${[["Base 1","var(--wash)"],["Base 2","#d9cdb8"],["Spécifique","var(--warn)"],["Récup","var(--ok-soft)"],["Affûtage","#2b5f8a"],["Course","var(--red)"]].map(([n,c])=>`<span><i style="background:${c}"></i>${phn(n)}</span>`).join("")}<span><b style="color:var(--red)">✕</b> objectif</span><span><i style="background:var(--red);height:3px;border:0"></i>volume adapté (curseur)</span></div>
   <label>Assiduité simulée : ${C.sim} %<input type="range" min="40" max="100" step="5" value="${C.sim}" data-en-sim></label></div>`:`<p class="hint">Aucune séance : renseigne l'onglet « Paramétrage » puis touche Enregistrer.</p>`}
   ${W.map(w=>`<details class="en-wk" ${w.w===Math.max(1,TW)?"open":""}><summary><b>S${w.w}</b><span><span class="hint" style="color:var(--ink);font-weight:600">${fwk(w.mon)}</span><br><span class="pill">${esc(phn(w.phase))}</span></span><span>${w.ses.some(s=>/OBJECTIF/.test(s.texte))?`<b style="color:var(--red);font-size:14px">objectif</b>`:dec(w.ses.reduce((x,s)=>x+(s.duree||0),0)/60)+" h"}</span></summary>
-    ${w.ses.map(s=>`<button class="en-ses ${s.cle?"cle":""}" data-en-ses="${s.id}"><span>${WK[(pd(s.date).getDay()+6)%7]}${momentDe(id,s)?`<br>${momentDe(id,s)}`:""}</span><span>${esc(clair(s.texte))}${resOf(s.id)?` <span class="en-dot" style="background:${resOf(s.id).faite?FEU[resOf(s.id).feu]?.[1]:"var(--red)"}"></span>`:""}</span></button>`).join("")}
+    ${w.ses.map(s=>`<button class="en-ses ${s.cle?"cle":""}" data-en-ses="${s.id}"><span>${WK[(pd(s.date).getDay()+6)%7]}${momentDe(id,s)?`<br>${momentDe(id,s)}`:""}</span><span>${esc(clair(s.texte))}${resOf(s.id)?` <span class="en-dot" style="background:${resOf(s.id).faite?FEU[resOf(s.id).feu]?.[1]:"var(--red)"}"></span>`:""}${cibleDe(id,s.texte)?`<small class="en-cible">${esc(cibleDe(id,s.texte))}</small>`:""}</span></button>`).join("")}
     <button class="btn sec small" style="margin:6px 14px 12px" data-en-addses="${iso(w.mon)}">+ Séance</button></details>`).join("")}`}
 function adapted(vols,phases,a){let reach=null,peak=0;return vols.map((v,i)=>{const ld=!["Récup","Affûtage","Course"].includes(phases[i]);if(reach==null)reach=v;
   if(ld){reach=a>=CFG.regHigh/100?v:a>=CFG.regLow/100?Math.min(v,reach):Math.min(v,reach*.97);peak=v;return reach}return v*(peak?reach/peak:1)})}
@@ -649,17 +664,16 @@ const mdSale=()=>MD&&JSON.stringify(canon(MD))!==JSON.stringify(canon(CFG));
 const avecCfg=(c,f)=>{const sv=CFG;CFG=c;try{return f()}finally{CFG=sv}};   // exécute f avec un autre modèle (brouillon)
 const SPQ={CAP:"Course",V:"Vélo",N:"Natation"},PHQ=["Base","Base 2","Spécifique","Affûtage"];
 const SPT=[["CAP","Course"],["V","Vélo"],["HT","Home trainer"],["N","Natation"],["Renfo","Renfo"],["Autre","Autre"]];
-const totType=t=>t.k==="spe"&&t.st?(+t.ech||0)+(+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0)+(+t.rac||0):+t.d||0;
-const corpsType=t=>t.k==="spe"&&t.st?(t.i==="EF"&&!(+t.n>1)?"EF":`dont ${+t.ech||0}' EF, ${+t.n>1?`${+t.n}×${+t.w||0}' ${t.i} récup ${+t.r||0}'`:`${+t.w||0}' ${t.i}`}, ${+t.rac||0}' EF`):t.c;
+const totType=t=>t.st?(+t.ech||0)+(+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0)+(+t.rac||0):+t.d||0;
+const corpsType=t=>t.st?(t.i==="EF"&&!(+t.n>1)?"EF":`dont ${+t.ech||0}' EF, ${+t.n>1?`${+t.n}×${+t.w||0}' ${t.i} récup ${+t.r||0}'`:`${+t.w||0}' ${t.i}`}, ${+t.rac||0}' EF`):t.c;
 const txtType=t=>{const c=corpsType(t);return t.s==="Autre"?c||t.nom:`${t.s} ${fm(totType(t))}${t.s==="N"&&c?" :":""}${c?" "+c:""}`};
-const INT=[["souple","tranquille"],["EF","facile"],["tempo","tempo"],["seuil","seuil"],["allure course","rythme d'objectif"],["vite","vite"]];
+const INT=[["souple","tranquille"],["EF","facile"],["tempo","tempo"],["seuil","seuil"],["allure course","rythme d'objectif"],["vite","vite"],["anaérobie","très vite"],["sprint","sprint"]];
 // Réglages chiffrés, groupés par étape du schéma : [chemin, libellé, unité, explication]
 const RG=[["1. Phases",[["m.spec","Part de la phase spécifique","%","Semaines à l'allure de l'objectif, avant l'affûtage"],["m.recupN","Récup toutes les","sem.","Une semaine allégée toutes les N semaines"],["m.recupPct","Volume de la semaine de récup","%","En % de la semaine précédente"],["m.taper1","Affûtage, 1re semaine","%","Objectif long : 2 semaines d'affûtage"],["m.taperFin","Affûtage, dernière semaine","%","La semaine juste avant l'objectif"],["m.taperSeul","Affûtage sur une seule semaine","%","Objectif court"]]],
  ["2. Volume",[["m.vol.deb","Départ débutant","%","1re semaine, en % du temps dispo"],["m.vol.int","Départ intermédiaire","%",""],["m.vol.conf","Départ confirmé","%",""],["m.pic","Pic","%","Volume maximal, en % du temps dispo"]]],
  ["3. Nombre de séances",[["m.maxSes.deb","Maximum débutant","/sem.",""],["m.maxSes.int","Maximum intermédiaire","/sem.",""],["m.maxSes.conf","Maximum confirmé","/sem.",""],["m.vise","Durée visée par séance","min","Temps dispo ÷ cette durée = séances possibles"],["m.minD.CAP","Minimum course","min",""],["m.minD.V","Minimum vélo","min",""],["m.minD.N","Minimum natation","min",""]]],
  ["4. Répartition",[["m.qual","Séance de qualité","%","Part du temps de la semaine"],["m.longC","Sortie longue course (max)","%",""],["m.longV","Sortie longue vélo (max)","%",""],["m.tri.N","Triathlon : natation","%","Total des 3 = 100 %"],["m.tri.V","Triathlon : vélo","%",""],["m.tri.CAP","Triathlon : course","%",""],["m.pf","Bonus point faible","%","Ajouté au sport le plus faible"]]],
- ["5. Ajustements",[["m.midi","Séance du midi (max)","min",""],["m.renfo","Renfo","min","Durée de la séance de renfo"]]],
- ["Allures",[["m.vmaEF","Endurance depuis la VMA","% VMA","Si seule la VMA est connue"],["m.vma5k","5 km depuis la VMA","% VMA",""]]],
+ ["5. Ajustements",[["m.midi","Séance du midi (max)","min",""],["m.renfo","Renfo (durée max)","min",""]]],
  ["Feux et suivi",[["orangeUp","Orange si effort ≥ visé +","",""],["bonusDown","Bonus si effort ≤ visé −","",""],["fatOrange","Orange si fatigue ≥","/5",""],["fatRed","Rouge si fatigue ≥","/5",""],["cut","Orange : séance suivante raccourcie de","%",""],["regLow","Semaine refaite sous","%","Assiduité des 2 dernières semaines"],["regHigh","Progression dès","%",""]]]];
 const PTS=[["xpBase","Points par séance faite",""],["xpDiv","+1 point toutes les","min"],["xpWeek","Bonus semaine pleine",""],["xpHab","Réflexe tenu (par jour)",""]];
 const INFOL={goals:"Objectifs",off:"Indisponibilités",plan:"Plan généré (coach)",sim:"Simulation d'assiduité",xp:"Évolution des points",badges:"Badges",habsC:"Réflexes (coach)",feux:"Feux",loop:"Boucle du jour (athlète)",fuel:"Assiette du jour",habs:"Réflexes (athlète)",allures:"Repères",phases:"Phases",jd:"Préférences par jour",renfo:"Renfo",aplan:"Mon plan (athlète)"};
@@ -676,84 +690,90 @@ function exempleH(){const P=planEx(MD),A=mdSale()?planEx(CFG):null,wk=MDX.wk??Ma
   ${chipsH(WK.map((x,i)=>[i,x]),v=>MDX.j.includes(+v),"data-mdx-j")}
   <div class="en-kpi"><span><strong>${P.n}${av(P.n,A?.n)}</strong>séances / sem.</span><span><strong>${dec(P.pic)} h${av(P.pic,A?.pic,x=>dec(x))}</strong>au pic</span><span><strong>${P.w.length}</strong>semaines</span></div>
   <div class="md-vol">${P.w.map((x,i)=>{const v=x.ses.reduce((t,s)=>t+s.min,0);return`<button type="button" data-mdx-wk="${i}" aria-pressed="${i===wk}" title="S${i+1} | ${esc(phn(x.phase))} | ${fm(v)}"><i style="height:${Math.max(6,v/mx*100)}%;background:${PHC[x.phase]}"></i></button>`}).join("")}</div>
-  <div class="md-wk"><b>S${wk+1} | ${esc(phn(W.phase))} | ${fm(W.ses.reduce((t,s)=>t+s.min,0))}</b>${avecCfg(MD,()=>W.ses.map(s=>`<div class="md-s${s.cle?" cle":""}"><span>${WK[s.di]}</span><span>${esc(clair(s.t))}</span><span>${s.min?fm(s.min):""}</span></div>`).join(""))||`<span class="hint">Aucune séance.</span>`}</div>
-  <span class="hint">Touche une barre pour voir la semaine. Les chiffres barrés sont ceux du modèle enregistré.</span>`}
+  <div class="md-wk"><b>S${wk+1} | ${esc(phn(W.phase))} | ${fm(W.ses.reduce((t,s)=>t+s.min,0))}</b>${avecCfg(MD,()=>W.ses.map(s=>`<div class="md-s${s.cle?" cle":""}"><span>${WK[s.di]}</span><span>${esc(clair(s.t))}${(c0=>c0?`<small class="en-cible">${esc(c0)}</small>`:"")(cible(ALEX,{sport:MDX.obj.startsWith("run")?"run":MDX.obj.startsWith("tri")?"tri":"bike",distance:MDX.obj.replace(/^(run|tri|bike)/,"")},s.t))}</span><span>${s.min?fm(s.min):""}</span></div>`).join(""))||`<span class="hint">Aucune séance.</span>`}</div>
+  <span class="hint">Touche une barre pour voir la semaine. Chiffres barrés : modèle enregistré. Cibles calculées pour un athlète type (VMA 15, FC seuil 170, FC seuil vélo 160, CSS 1:55).</span>`}
+const ALEX={vma:"15",i_fcseuil:"170",i_fcseuilv:"160",i_css:"1:55"};
 const ligneNum=(p,l,u,h)=>{const v=getP(MD,p),c=getP(CFG,p);return`<label class="md-row${v!==c?" md-mod":""}"><span><b>${esc(l)}</b>${h?`<small>${esc(h)}</small>`:""}</span><span class="md-in"><input type="number" inputmode="decimal" data-md="${p}" data-num value="${v??""}">${esc(u)}</span></label>`};
 const ligneTxt=(p,ph="",big=false)=>big?`<textarea data-md="${p}" rows="2" placeholder="${esc(ph)}">${esc(getP(MD,p)??"")}</textarea>`:`<input data-md="${p}" value="${esc(getP(MD,p)??"")}" placeholder="${esc(ph)}">`;
 const suppr=p=>`<button type="button" class="en-x" data-md-del="${p}" aria-label="Supprimer">✕</button>`;
 function secRegles(){const M_=MD.m,tot=M_.tri.N+M_.tri.V+M_.tri.CAP;
-  const et=(n,t,x)=>`<div class="md-et"><i>${n}</i><div><b>${t}</b><p>${x}</p></div></div>`,ex={jours:[0,1,2,3,4],heures:4,niveau:"int"};
-  return`<div class="card md-how"><h2>Comment le plan est construit</h2>
-    ${et(1,"Les phases",`Le plan va du lundi de début jusqu'au jour de l'objectif. Il enchaîne : <b>${phn("Base")}</b> (endurance), <b>${phn("Base 2")}</b>, <b>${phn("Spécifique")}</b> (${M_.spec} % des semaines), <b>${phn("Affûtage")}</b> (1 ou 2 semaines selon la distance), puis la <b>semaine de l'objectif</b>. Toutes les ${M_.recupN} semaines, une semaine allégée à ${M_.recupPct} %.`)}
-    ${et(2,"Le volume de chaque semaine",`On part de <b>${M_.vol.deb} %</b> (débutant), <b>${M_.vol.int} %</b> (intermédiaire) ou <b>${M_.vol.conf} %</b> (confirmé) du temps dont dispose l'athlète, et on monte régulièrement jusqu'à <b>${M_.pic} %</b> au pic. Affûtage : ${M_.taper1} %, puis ${M_.taperFin} % la dernière semaine (${M_.taperSeul} % s'il n'y a qu'une semaine).`)}
-    ${et(3,"Le nombre de séances",`On garde le plus petit de ces trois nombres : les jours disponibles ; le maximum du niveau (${M_.maxSes.deb} débutant, ${M_.maxSes.int} intermédiaire, ${M_.maxSes.conf} confirmé) ; le temps disponible divisé par ${M_.vise} min. Jamais moins de 3. Exemple : 5 jours, 4 h, intermédiaire → <b>${avecCfg(MD,()=>nbSeances(ex))} séances</b>.`)}
-    ${et(4,"Le contenu de la semaine",`Le jour long reçoit la sortie longue (au plus ${M_.longC} % du temps en course, ${M_.longV} % à vélo). Une <b>séance spécifique</b> par sport, prise dans tes séances types de la phase (${M_.qual} % du temps). Les autres jours : séances de fond. Durée minimale : ${M_.minD.CAP} min en course, ${M_.minD.V} min à vélo, ${M_.minD.N} min en natation.`)}
-    ${et(5,"Les ajustements",`Le midi, une séance dure au plus ${fm(M_.midi)}. Renfo : ${M_.renfo} min les jours choisis. Objectif secondaire : semaine allégée. Absence : séances retirées, rien n'est rattrapé.`)}</div>
+  const et=(n,t,x,e)=>`<div class="md-et"><i>${n}</i><div><b>${t}</b><p>${x}</p>${e?`<p class="md-eg">Exemple : ${e}</p>`:""}</div></div>`;
+  const P=planEx(MD),ph={},w0=P.w[0],pk=P.w.reduce((b,x)=>x.ses.reduce((t,s)=>t+s.min,0)>b.ses.reduce((t,s)=>t+s.min,0)?x:b,P.w[0]),vh=x=>fm(x.ses.reduce((t,s)=>t+s.min,0));P.w.forEach(x=>ph[x.phase]=(ph[x.phase]||0)+1);
+  const nomEx=EXO.find(x=>x[0]===MDX.obj)?.[1]||"",niv=LEVEL.find(x=>x[0]===MDX.niv)?.[1]?.toLowerCase()||"";
+  return`<div class="card md-how"><h2>Comment le plan est construit</h2><span class="hint">Exemples calculés avec l'athlète de l'exemple en direct : ${esc(nomEx)} dans ${P.w.length} semaines, ${esc(niv)}, ${dec(MDX.h)} h par semaine, ${MDX.j.length} jours.</span>
+    ${et(1,"Les phases",`Du lundi de début jusqu'au jour de l'objectif, le plan enchaîne : <b>${phn("Base")}</b> (endurance), <b>${phn("Base 2")}</b>, <b>${phn("Spécifique")}</b> (${M_.spec} % des semaines), <b>${phn("Affûtage")}</b> (1 ou 2 semaines), puis la semaine de l'objectif. Toutes les ${M_.recupN} semaines, une semaine allégée à ${M_.recupPct} %.`,
+      Object.entries(ph).map(([k,n])=>`${n} sem. ${phn(k).toLowerCase()}`).join(", ")+".")}
+    ${et(2,"Le volume de chaque semaine",`Départ à ${M_.vol.deb} % (débutant), ${M_.vol.int} % (intermédiaire) ou ${M_.vol.conf} % (confirmé) du temps disponible, montée régulière jusqu'à ${M_.pic} % au pic. Affûtage : ${M_.taper1} %, puis ${M_.taperFin} % la dernière semaine.`,
+      `1re semaine ${vh(w0)}, pic ${vh(pk)} (semaine ${pk.w}), sur ${dec(MDX.h)} h disponibles.`)}
+    ${et(3,"Le nombre de séances",`Le plus petit de : jours disponibles, maximum du niveau (${M_.maxSes.deb} / ${M_.maxSes.int} / ${M_.maxSes.conf}), temps disponible ÷ ${M_.vise} min. Jamais moins de 3.`,
+      `${MDX.j.length} jours, maximum ${M_.maxSes[MDX.niv]}, ${dec(MDX.h)} h ÷ ${M_.vise} min = ${Math.floor(MDX.h*60/M_.vise)} → <b>${P.n} séances</b> par semaine.`)}
+    ${et(4,"Le contenu de la semaine",`Le jour long reçoit la sortie longue (au plus ${M_.longC} % du temps en course, ${M_.longV} % à vélo). Une <b>séance spécifique</b> par sport (${M_.qual} % du temps), prise dans tes séances types ; les autres jours, tes séances de fond. Durée minimale : ${M_.minD.CAP} min en course, ${M_.minD.V} min à vélo, ${M_.minD.N} min en natation.`,
+      avecCfg(MD,()=>pk.ses.map(x=>`${WK[x.di]} ${clair(x.t)}`).join(" ; "))+".")}</div>
   ${tot!==100?`<div class="card md-alerte">Triathlon : natation + vélo + course = ${tot} %. Il faut 100 %.</div>`:""}
   ${RG.map(([t,l])=>`<div class="card"><h2>${t}</h2>${l.map(r=>ligneNum(...r)).join("")}</div>`).join("")}
-  <div class="card"><h2>Zones cardio</h2><span class="hint">FC visée affichée dans chaque séance : en % de la FC seuil (course ou vélo) si elle est connue, sinon en % de la FC max.</span>
-    <div class="md-z"><b></b><b>% FC seuil</b><b>% FC max</b>${INT.map(([k])=>`<span>${esc(lex(k))}</span>${["zfc","zfcm"].map(z=>`<span class="md-in"><input type="number" data-md="m.${z}.${k}.0" data-num value="${MD.m[z][k][0]}">–<input type="number" data-md="m.${z}.${k}.1" data-num value="${MD.m[z][k][1]}"></span>`).join("")}`).join("")}</div></div>`}
-const PHL=()=>[phn("Base"),phn("Base 2"),phn("Spécifique"),phn("Affûtage")];
-function secSeances(){const T=MD.types,grp=k=>T.map((t,i)=>[t,i]).filter(([t])=>(t.k||"fond")===k);
-  const carte=([t,i])=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
+  <div class="card"><h2>Allures d'entraînement</h2><span class="hint">Ce qui sert à calculer les allures de chaque athlète, par ordre de priorité (fiche › Paramétrage › Repères).</span>
+    <div class="md-pr"><b>Course</b><ol><li>Allure « à fond sur 5 km » saisie</li><li>Sinon allure « à fond sur 10 km » × ${MD.m.c10} %</li><li>Sinon la VMA : 5 km = ${MD.m.vma5k} % VMA, endurance = ${MD.m.vmaEF} % VMA</li></ol>
+      <b>Vélo</b><ol><li>Vitesses saisies (endurance, à fond sur 20 km)</li><li>Sinon pas de vitesse : la FC seuil vélo (ou FC max) donne les bpm</li></ol>
+      <b>Natation</b><ol><li>Allures saisies (endurance, à fond sur 400 m)</li><li>Sinon la CSS : endurance = CSS × ${MD.m.cssEF} %</li></ol>
+      <b>Toujours</b><ol><li>Rythme d'objectif saisi : remplace le calcul automatique</li><li>FC seuil (sinon FC max) : bpm de chaque zone</li></ol></div>
+    ${ligneNum("m.vma5k","5 km depuis la VMA","% VMA","")}${ligneNum("m.vmaEF","Endurance depuis la VMA","% VMA","")}${ligneNum("m.c10","5 km depuis l'allure 10 km","%","Allure 5 km = allure 10 km × ce %")}${ligneNum("m.cssEF","Endurance natation depuis la CSS","%","")}</div>
+  <div class="card"><h2>Zones I1 à I7</h2><span class="hint">Chaque séance indique sa zone, l'allure et la FC. Modifie les % : FC seuil (si connue), sinon FC max.</span>
+    ${Object.entries(ZDESC).map(([z,d])=>`<div class="md-zr"><div><b>${z} | ${d[0]}</b><small>Course : ${d[1]} | Vélo : ${d[2]} | Natation : ${d[3]}</small></div>${z==="I7"?`<span class="hint">à fond, pas de FC</span>`:`<div class="md-zi"><label>% FC seuil<span class="md-in"><input type="number" data-md="m.zones.${z}.fc.0" data-num value="${MD.m.zones[z].fc[0]}">–<input type="number" data-md="m.zones.${z}.fc.1" data-num value="${MD.m.zones[z].fc[1]}"></span></label><label>% FC max<span class="md-in"><input type="number" data-md="m.zones.${z}.fcm.0" data-num value="${MD.m.zones[z].fcm[0]}">–<input type="number" data-md="m.zones.${z}.fcm.1" data-num value="${MD.m.zones[z].fcm[1]}"></span></label></div>`}</div>`).join("")}</div>`}
+const KT=[["fond","Fond"],["spe","Spécifique"],["both","Les deux"]];
+function secSeances(){const T=MD.types;
+  const carte=(t,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
     <div class="md-type-g"><select data-md="types.${i}.s">${SPT.map(([k,l])=>`<option value="${k}"${t.s===k?" selected":""}>${l}</option>`).join("")}</select>
-      <select data-md="types.${i}.k" data-md-re><option value="fond"${t.k!=="spe"?" selected":""}>Fond</option><option value="spe"${t.k==="spe"?" selected":""}>Spécifique</option></select>
-      ${t.k==="spe"&&t.st?`<span class="md-in">${totType(t)} min</span>`:`<label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d??45}">min</label>`}
+      ${t.st?`<span class="md-in">${totType(t)} min</span>`:`<label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d??45}">min</label>`}
       <label class="md-ck"><input type="checkbox" data-md="types.${i}.cle" data-bool${t.cle?" checked":""}> clé</label></div>
-    ${t.k==="spe"?`<div class="md-ph"><span>Placée par le plan en :</span>${PHL().map((p,g)=>`<label class="md-ck"><input type="checkbox" data-md-ph="${i}:${g}"${(t.ph||[]).includes(g)?" checked":""}> ${esc(p)}</label>`).join("")}</div>
-      <div class="en-chips">${[["1","Construite"],["0","Texte libre"]].map(([v,l])=>`<button type="button" data-md-st="${i}:${v}" aria-pressed="${!!t.st===(v==="1")}">${l}</button>`).join("")}</div>
-      ${t.st?`<div class="md-st"><label>Échauffement<span class="md-in"><input type="number" data-md="types.${i}.ech" data-num value="${t.ech??15}">min</span></label>
-        <label>Répétitions<span class="md-in"><input type="number" data-md="types.${i}.n" data-num value="${t.n??1}">× <small>(1 = continu)</small></span></label>
-        <label>Durée de l'effort<span class="md-in"><input type="number" data-md="types.${i}.w" data-num value="${t.w??20}">min</span></label>
-        <label>Intensité<select data-md="types.${i}.i">${INT.map(([k])=>`<option value="${k}"${(t.i||"EF")===k?" selected":""}>${esc(lex(k))}</option>`).join("")}</select></label>
-        <label>Récup entre<span class="md-in"><input type="number" data-md="types.${i}.r" data-num value="${t.r??2}">min</span></label>
-        <label>Retour au calme<span class="md-in"><input type="number" data-md="types.${i}.rac" data-num value="${t.rac??10}">min</span></label></div>`:ligneTxt(`types.${i}.c`,"Contenu : 5×300, dont 3×8' seuil…")}`
-    :ligneTxt(`types.${i}.c`,"Contenu : EF, continu souple…")}
-    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small></div>`;
-  return`<div class="card"><div class="en-ttl"><h2>Séances spécifiques</h2><span class="pill">${grp("spe").length}</span></div><span class="hint">Le plan en place une par semaine et par sport, parmi celles de la phase en cours (à tour de rôle). Échauffement et retour au calme s'ajustent au temps de la séance.</span>
-    ${grp("spe").map(carte).join("")}<button type="button" class="btn sec" data-md-add="types" data-md-k="spe">+ Séance spécifique</button></div>
-  <div class="card"><div class="en-ttl"><h2>Séances de fond</h2><span class="pill">${grp("fond").length}</span></div><span class="hint">Pour le calendrier (glisser-déposer).</span>
-    ${grp("fond").map(carte).join("")}<button type="button" class="btn sec" data-md-add="types" data-md-k="fond">+ Séance de fond</button></div>
-  <div class="card"><h2>Semaine de l'objectif</h2><span class="hint">Les 3 dernières séances avant le jour J, par sport.</span>
+    <div class="en-chips">${KT.map(([k,l])=>`<button type="button" data-md-k2="${i}:${k}" aria-pressed="${(t.k||"fond")===k}">${l}</button>`).join("")}<span class="md-sep"></span>${[["1","Avec exercices"],["0","Sans exercices"]].map(([v,l])=>`<button type="button" data-md-st="${i}:${v}" aria-pressed="${!!t.st===(v==="1")}">${l}</button>`).join("")}</div>
+    ${t.st?`<div class="md-st"><label>Échauffement<span class="md-in"><input type="number" data-md="types.${i}.ech" data-num value="${t.ech??15}">min</span></label>
+      <label>Répétitions<span class="md-in"><input type="number" data-md="types.${i}.n" data-num value="${t.n??1}">× <small>(1 = continu)</small></span></label>
+      <label>Durée de l'effort<span class="md-in"><input type="number" data-md="types.${i}.w" data-num value="${t.w??20}">min</span></label>
+      <label>Intensité<select data-md="types.${i}.i">${INT.map(([k])=>`<option value="${k}"${(t.i||"EF")===k?" selected":""}>${ZI[k]} | ${esc(lex(k))}</option>`).join("")}</select></label>
+      <label>Récup entre<span class="md-in"><input type="number" data-md="types.${i}.r" data-num value="${t.r??2}">min</span></label>
+      <label>Retour au calme<span class="md-in"><input type="number" data-md="types.${i}.rac" data-num value="${t.rac??10}">min</span></label></div>`:ligneTxt(`types.${i}.c`,"Contenu : EF, continu souple, 5×300…")}
+    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small><small class="en-cible" data-md-cib="types.${i}">${esc(cible(ALEX,null,txtType(t)))}</small></div>`;
+  const bloc=(k,titre,txt)=>{const l=T.map((t,i)=>[t,i]).filter(([t])=>(t.k||"fond")===k);return`<div class="card"><div class="en-ttl"><h2>${titre}</h2><span class="pill">${l.length}</span></div><span class="hint">${txt}</span>${l.map(([t,i])=>carte(t,i)).join("")}<button type="button" class="btn sec" data-md-add="types" data-md-k="${k}">+ Séance</button></div>`};
+  return bloc("spe","Séances spécifiques","Le plan en place une par semaine et par sport : intensités vite ou tempo en Fond, seuil en Fond + rythme, rythme d'objectif ensuite. Échauffement et retour au calme s'ajustent au temps de la séance.")
+    +bloc("fond","Séances de fond","Le plan les utilise les autres jours (sauf les séances clés, réservées au calendrier). Sans séance de fond pour un sport : « facile ».")
+    +bloc("both","Les deux","Utilisables en séance spécifique et en séance de fond.")
+    +`<div class="card"><h2>Semaine de l'objectif</h2><span class="hint">Les 3 dernières séances avant le jour J, par sport.</span>
     ${[["run","Course à pied"],["bike","Vélo"],["tri","Triathlon"]].map(([k,l])=>`<b class="md-sp">${l}</b>${["J-3","J-2","J-1"].map((j,n)=>`<label class="md-q"><span>${j}</span>${ligneTxt(`fin.${k}.${n}`)}<small data-md-prev="fin.${k}.${n}">${esc(avecCfg(MD,()=>clair(MD.fin[k]?.[n]||"")))}</small></label>`).join("")}`).join("")}</div>`}
 function secInd(){return`<div class="card"><h2>Indicateurs des athlètes</h2><span class="hint">Repères chroniques ou spécifiques. Fiche de l'athlète › Paramétrage › Repères, et son onglet Entraînement (bouton ? = le test). VMA, FC seuil, FC max, CSS et rythme d'objectif servent au calcul des allures et FC des séances.</span>
   ${MD.ind.map((x,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`ind.${i}.nom`,"Nom")}${suppr("ind."+i)}</div><div class="md-type-g">${ligneTxt(`ind.${i}.u`,"Unité")}</div>${ligneTxt(`ind.${i}.aide`,"Le test à faire (affiché avec le bouton ?)",true)}</div>`).join("")}
   <button type="button" class="btn sec" data-md-add="ind">+ Indicateur</button></div>`}
-function secMots(){return`<div class="card"><h2>Les mots des séances</h2><span class="hint">Le mot affiché aux athlètes et son explication (bouton i sous la séance).</span>
-  ${MD.glo.map((g,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`glo.${i}.1`,"Mot")}${GLO0.some(x=>x[0]===g[0])?"":suppr("glo."+i)}</div>${ligneTxt(`glo.${i}.2`,"Explication",true)}</div>`).join("")}
-  <button type="button" class="btn sec" data-md-add="glo">+ Mot</button></div>
-  <div class="card"><h2>Messages aux athlètes</h2><span class="hint">Vide = texte d'origine (en gris).</span>${Object.entries(FEU0).map(([k,v])=>`<label class="md-q"><span>${v[0]}</span>${ligneTxt("msg.feu_"+k,v[2])}</label>`).join("")}
-    ${RAISONS.map(([k,l])=>`<label class="md-q"><span>${esc(l)}</span>${ligneTxt("msg.r_"+k,RMSG0[k])}</label>`).join("")}</div>`}
 function secJeu(){return`<div class="card"><h2>Points</h2>${PTS.map(([p,l,u])=>ligneNum(p,l,u,"")).join("")}</div>
   <div class="card"><h2>Grades</h2>${MD.grades.map((g,i)=>`<div class="md-type-h">${ligneTxt(`grades.${i}.0`,"Grade")}<label class="md-in"><input type="number" data-md="grades.${i}.1" data-num value="${g[1]}"${i?"":" disabled"}>pts</label>${i?suppr("grades."+i):""}</div>`).join("")}<button type="button" class="btn sec" data-md-add="grades">+ Grade</button></div>
   <div class="card"><h2>Badges</h2>${MD.badges.map((b,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`badges.${i}.n`,"Badge")}${suppr("badges."+i)}</div><div class="md-type-g"><select data-md="badges.${i}.t">${BT.map(t=>`<option value="${t[0]}"${b.t===t[0]?" selected":""}>${t[1]}</option>`).join("")}</select><label class="md-in"><input type="number" data-md="badges.${i}.v" data-num value="${b.v}">seuil</label></div></div>`).join("")}<button type="button" class="btn sec" data-md-add="badges">+ Badge</button></div>
   <div class="card"><h2>Réflexes</h2>${MD.habits.map((h,i)=>`<div class="md-type-h"><button type="button" class="en-x" data-md-ic="${i}" aria-label="Changer l'icône"><svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${HIC[h.ic]||""}</svg></button>${ligneTxt(`habits.${i}.n`,"Réflexe")}${suppr("habits."+i)}</div>`).join("")}<button type="button" class="btn sec" data-md-add="habits">+ Réflexe</button></div>
   <div class="card"><h2>Citations</h2>${MD.citations.map((c,i)=>`<div class="md-type-h">${ligneTxt("citations."+i,"Citation",true)}${suppr("citations."+i)}</div>`).join("")}<button type="button" class="btn sec" data-md-add="citations">+ Citation</button></div>`}
-const SECS=[["regles","Règles"],["seances","Séances"],["ind","Indicateurs"],["mots","Mots"],["jeu","Jeu"]];
-function monModele(){mdInit();const s=MDX.sec;
+const SECS=[["regles","Règles"],["seances","Séances"],["ind","Indicateurs"],["jeu","Jeu"]];
+function monModele(){mdInit();if(MDX.sec==="mots")MDX.sec="regles";const s=MDX.sec;
   return`<div class="md-bar${mdSale()?" sale":""}" id="md-bar">${barreH()}</div>
   <div class="card md-ex" id="md-ex">${exempleH()}</div>
   <div class="en-tabs md-nav">${SECS.map(([k,l])=>`<button data-md-sec="${k}" aria-selected="${s===k}">${l}</button>`).join("")}</div>
-  ${s==="regles"?secRegles():s==="seances"?secSeances():s==="ind"?secInd():s==="mots"?secMots():secJeu()}
+  ${s==="regles"?secRegles():s==="seances"?secSeances():s==="ind"?secInd():secJeu()}
   <button type="button" class="btn sec" data-md-origine>Tout remettre comme à l'origine</button>`}
 function barreH(){return mdSale()?`<span><b>Modifications non enregistrées</b><small>Elles comptent pour le prochain plan généré une fois enregistrées.</small></span><span class="md-bt"><button type="button" class="btn sec small" data-md-annuler>Annuler</button><button type="button" class="btn acc small" data-md-save>Enregistrer</button></span>`
   :`<span><b>Modèle enregistré</b><small>Il s'applique à chaque plan généré (fiche › Enregistrer).</small></span>`}
 // Met à jour la barre, l'exemple et les aperçus sans redessiner les champs (le curseur reste en place)
 function mdMaj(){const b=$("#md-bar");if(b){b.className="md-bar"+(mdSale()?" sale":"");b.innerHTML=barreH()}const x=$("#md-ex");if(x)x.innerHTML=exempleH();
+  document.querySelectorAll("[data-md-cib]").forEach(el=>{el.textContent=cible(ALEX,null,txtType(getP(MD,el.dataset.mdCib)))});
   document.querySelectorAll("[data-md-prev]").forEach(el=>{const p=el.dataset.mdPrev;el.textContent=avecCfg(MD,()=>/^types\.\d+$/.test(p)?clair(txtType(getP(MD,p))):clair(getP(MD,p)||""))});
   const t=document.querySelector('[data-en-top="modele"]');if(t)t.textContent="Mon modèle"+(mdSale()?" •":"")}
-const NEUF={types:k=>k==="fond"?{nom:"Nouvelle séance de fond",s:"CAP",k:"fond",d:45,c:"EF",cle:false}:{nom:"Nouvelle séance spécifique",s:"CAP",k:"spe",st:true,ech:15,n:3,w:8,i:"seuil",r:2,rac:10,ph:[0,1,2,3],cle:false},ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["nouveau mot","nouveau mot",""],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
+const NEUF={types:k=>k==="fond"?{nom:"Nouvelle séance de fond",s:"CAP",k:"fond",st:false,d:45,c:"EF",cle:false}:{nom:"Nouvelle séance",s:"CAP",k:k||"spe",st:true,ech:15,n:3,w:8,i:"seuil",r:2,rac:10,cle:false},ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["nouveau mot","nouveau mot",""],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;
   if(/^glo\.\d+\.1$/.test(t.dataset.md||"")){const i=+t.dataset.md.split(".")[1];if(!GLO0.some(x=>x[0]===MD.glo[i][0]))MD.glo[i][0]=t.value}
   if(t.dataset.md!==undefined){let v=t.dataset.bool!==undefined?t.checked:t.dataset.num!==undefined?(t.value===""?null:+t.value):t.value;if(v===null)return;setP(MD,t.dataset.md,v);t.closest(".md-row")?.classList.toggle("md-mod",v!==getP(CFG,t.dataset.md));return mdMaj()}
   if(t.dataset.mdxH!==undefined){MDX.h=+t.value;const v=$("#md-h-v");if(v)v.textContent=dec(MDX.h)+" h"}});
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;if(t.dataset.mdxH!==undefined)return mdMaj();
-  if(t.dataset.mdPh){const[i,g]=t.dataset.mdPh.split(":").map(Number),ty=MD.types[i],l=new Set(ty.ph||[]);t.checked?l.add(g):l.delete(g);ty.ph=[...l].sort();return mdMaj()}if(t.dataset.md===undefined)return;if(t.tagName==="SELECT"||t.type==="checkbox"){setP(MD,t.dataset.md,t.dataset.bool!==undefined?t.checked:t.value);if(t.dataset.mdRe!==undefined)return E.renderCoach();mdMaj()}});
+  if(t.dataset.md===undefined)return;if(t.tagName==="SELECT"||t.type==="checkbox"){setP(MD,t.dataset.md,t.dataset.bool!==undefined?t.checked:t.value);if(t.dataset.mdRe!==undefined)return E.renderCoach();mdMaj()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!b.closest("#coach")||!MD)return;const d=b.dataset,re=()=>E.renderCoach();
   if(d.mdSec){MDX.sec=d.mdSec;return re()}
   if(d.mdxObj){MDX.obj=d.mdxObj;MDX.wk=null;return mdMaj()}if(d.mdxNiv){MDX.niv=d.mdxNiv;return mdMaj()}if(d.mdxWk!==undefined){MDX.wk=+d.mdxWk;return mdMaj()}
   if(d.mdxJ!==undefined){const v=+d.mdxJ;if(MDX.j.includes(v)){if(MDX.j.length<=3)return toast("3 jours minimum");MDX.j=MDX.j.filter(x=>x!==v)}else MDX.j=[...MDX.j,v].sort();return mdMaj()}
-  if(d.mdSt){const[i,v]=d.mdSt.split(":");MD.types[+i].st=v==="1";if(!MD.types[+i].st&&!MD.types[+i].c)MD.types[+i].c="dont 3×8' seuil";return re()}
+  if(d.mdK2){const[i,k]=d.mdK2.split(":");MD.types[+i].k=k;return re()}
+  if(d.mdSt){const[i,v]=d.mdSt.split(":");MD.types[+i].st=v==="1";if(!MD.types[+i].st&&!MD.types[+i].c)MD.types[+i].c="EF";return re()}
   if(d.mdAdd){(MD[d.mdAdd]??=[]).push(NEUF[d.mdAdd](d.mdK));re();const l=document.querySelectorAll(`[data-md^="${d.mdAdd}.${MD[d.mdAdd].length-1}"]`)[0];l?.focus();l?.select?.();return}
   if(d.mdDel){const p=d.mdDel.split("."),i=+p.pop(),arr=getP(MD,p.join("."));if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Sûr ?";return}arr.splice(i,1);return re()}
   if(d.mdIc!==undefined){const h=MD.habits[+d.mdIc],k=Object.keys(HIC);h.ic=k[(k.indexOf(h.ic)+1)%k.length];return re()}
@@ -769,12 +789,17 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-en-test]");if(!b)return;e.preventDefault();e.stopPropagation();const x=CFG.ind?.[+b.dataset.enTest];if(!x)return;
   ouvrirPanel(`<div style="display:grid;gap:12px"><h2>${esc(x.nom)}${x.u?` <span class="hint">(${esc(x.u)})</span>`:""}</h2><p style="margin:0;line-height:1.5">${esc(x.aide||"Pas encore de test décrit.").replace(/\n/g,"<br>")}</p><button class="btn pri" data-close>OK</button></div>`)},true);
 async function supprimerPlan(id,tout){const ids=sesOf(id).map(s=>s.id);
-  await q(sb.from("demandes_seances").delete().eq("membre_id",id),"Demandes");await q(sb.from("ressentis").delete().eq("membre_id",id),"Ressentis");await q(sb.from("seances").delete().eq("membre_id",id),"Séances");
+  await q(sb.from("demandes_seances").delete().eq("membre_id",id),"Demandes");if(tout)await q(sb.from("demandes_reperes").delete().eq("membre_id",id),"Demandes");await q(sb.from("ressentis").delete().eq("membre_id",id),"Ressentis");await q(sb.from("seances").delete().eq("membre_id",id),"Séances");
   if(tout){await q(sb.from("reflexes_jours").delete().eq("membre_id",id),"Réflexes");await q(sb.from("objectifs").delete().eq("membre_id",id),"Objectifs");await q(sb.from("indisponibilites").delete().eq("membre_id",id),"Indisponibilités");await q(sb.from("entrainement_athletes").delete().eq("membre_id",id),"Athlète")}
   else await statut(id,"brouillon");return ids.length}
 document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-en-delplan],[data-en-delath]");if(!b||!b.closest("#coach")||C.sel==null)return;e.stopPropagation();const tout=b.dataset.enDelath!==undefined,id=C.sel;
   if(!b.dataset.ok){b.dataset.ok=1;b.textContent=tout?`Toucher pour retirer ${prenomDe(id)} (définitif)`:"Toucher pour supprimer toutes les séances (définitif)";return}
   occupe(b,true);try{const n=await supprimerPlan(id,tout);toast(tout?`${prenomDe(id)} n'est plus suivi·e`:`Plan supprimé (${n} séance${n>1?"s":""})`);if(tout){C.sel=null;C.draft=null}else C.sub="obj";await rel()}catch(er){occupe(b,false)}},true);
+// Demandes de modification des repères (athlète → coach)
+const demandesRep=id=>{const l=D.drp.filter(x=>x.membre_id===id&&x.statut==="en_attente"),al=athOf(id)?.allures||{};return l.length?`<div class="card"><h2>Repères proposés par ${esc(prenomDe(id))}</h2>${l.map(x=>`<div class="en-dem"><span>${esc(x.nom)} : <b>${esc(x.valeur)}</b> (actuel : ${esc(al[x.cle]||"–")})${x.motif?`<br><span class="hint">${esc(x.motif)}</span>`:""}</span><div style="display:flex;gap:8px"><button class="btn acc small" data-drp-ok="${x.id}">Accepter</button><button class="btn sec small" data-drp-ko="${x.id}">Refuser</button></div></div>`).join("")}</div>`:""};
+document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-drp-ok],[data-drp-ko]");if(!b||!b.closest("#coach"))return;e.stopPropagation();const okk=b.dataset.drpOk!==undefined,x=D.drp.find(y=>y.id==(b.dataset.drpOk||b.dataset.drpKo));if(!x)return;occupe(b,true);
+  try{if(okk){const a=athOf(x.membre_id),al={...(a?.allures||{}),[x.cle]:x.valeur};await q(sb.from("entrainement_athletes").update({allures:al}).eq("membre_id",x.membre_id),"Repère");if(a)a.allures=al;C.draft=null}
+    await q(sb.from("demandes_reperes").update({statut:okk?"acceptee":"refusee",traite_le:new Date().toISOString()}).eq("id",x.id),"Demande");toast(okk?`${x.nom} mis à jour`:"Demande refusée");await rel()}catch(er){occupe(b,false)}},true);
 // =====================================================================
 // COACH › FICHE › CALENDRIER : glisser une séance type sur un jour, déplacer une séance, compteurs par semaine
 // =====================================================================
@@ -837,7 +862,7 @@ function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[
   if(av.length)h+=`<div class="card en-dem"><b>Oublié de valider ?</b><span class="hint">Tu peux encore donner ton ressenti sur les 2 derniers jours.</span><div style="display:grid;gap:6px">${av.map(x=>`<button class="btn sec" style="text-align:left" data-en-past="${x.id}">${fdl(pd(x.date))} | ${esc(clair(x.texte))}</button>`).join("")}</div></div>`;
   if(A.past!=null)h+=`<button class="btn sec small" style="justify-self:start" data-en-auj>‹ Retour à aujourd'hui</button>`;
   h+=`<div class="card">`;if(td.length>1)h+=`<div class="en-tabs">${td.map((x,i)=>`<button data-en-si="${i}" aria-selected="${x===se}">${esc(disc(x.texte))}${momentDe(id,x)?" | "+momentDe(id,x):""}</button>`).join("")}</div>`;if(!se)h+=`<span class="sect">${fdl(auj())}</span><h2>Repos</h2><span class="hint">Récupère bien.</span>`;
-  else{h+=`<span class="sect">${A.past!=null?"À valider | ":""}${fdl(pd(se.date))}${momentDe(id,se)?" | "+momentDe(id,se):""} | ${disc(se.texte)} | effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2><button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
+  else{h+=`<span class="sect">${A.past!=null?"À valider | ":""}${fdl(pd(se.date))}${momentDe(id,se)?" | "+momentDe(id,se):""} | ${disc(se.texte)} | effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2>${cibleDe(id,se.texte)?`<span class="en-cible">${esc(cibleDe(id,se.texte))}</span>`:""}<button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
     if(r)h+=`<div class="en-res" style="border-color:${r.faite?FEU[r.feu][1]:"var(--muted)"}"><b>${r.faite?FEU[r.feu][0]+(r.duree_reelle!=null&&r.duree_reelle<se.duree?` | fait ${fm(r.duree_reelle)} sur ${fm(se.duree)}`:"")+(r.km?` | ${String(r.km).replace(".",",")} km`:""):"Pas faite"}</b> | ${r.raison?`Raison : ${RLAB[r.raison].toLowerCase()}. `:""}${r.faite&&["rouge","orange"].includes(r.feu)?FEU[r.feu][2]:r.raison?RMSG[r.raison]:r.faite?FEU[r.feu][2]:"On ne rattrape pas."}</div><button class="btn sec small" style="justify-self:start" data-en-redo>Modifier mon ressenti</button>`;
     else if(A.phase==="action")h+=`${A.mode==="partiel"?`<label>Durée faite (min) sur ${se.duree}<input type="number" min="5" step="5" max="${se.duree}" value="${A.dmin}" data-en-dmin></label><label>Pourquoi moins que prévu ?</label>${chipsH(RAISONS,v=>A.raison===v,"data-en-rs")}`:""}<label>Distance (km, facultatif)<input type="number" min="0" step="0.1" inputmode="decimal" value="${A.km}" data-en-km></label><label>Effort ressenti : ${A.rpe}/10<input type="range" min="1" max="10" value="${A.rpe}" data-en-rpe></label>
       <label>Fatigue générale</label>${chipsH([[1,"1 fraîche"],[2,"2"],[3,"3"],[4,"4"],[5,"5 vidée"]],v=>A.c.fatigue==v,"data-en-fat")}
@@ -849,7 +874,23 @@ function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[
   if(nx){const{t,pq}=adaptSuite(nx,r,se);h+=`<div class="card"><span class="sect">Prochaine séance | ${fdl(pd(nx.date))}${t!==nx.texte?" | adaptée":""}</span><b>${esc(clair(t))}</b>${t!==nx.texte?`<span class="hint">Prévu : ${esc(clair(nx.texte))} | ${esc(pq)}</span>`:""}<button class="btn sec small" style="justify-self:start" data-en-sd="${nx.id}">Détails ou empêchement</button></div>`}
   return h}
 // Repères de l'athlète (indicateurs remplis par le coach)
-const mesReperes=id=>{const al=athOf(id)?.allures||{},l=(CFG.ind||[]).filter(x=>al[indKey(x)]);return l.length?`<details class="card en-dem-l"><summary><h2>Mes repères</h2><span class="pill">${l.length}</span></summary><div class="en-pace" style="grid-template-columns:minmax(0,1fr) auto auto">${l.map(x=>`<b>${esc(x.nom)}</b><span>${esc(al[indKey(x)])} ${esc(x.u||"")}</span>${x.aide?`<button type="button" class="en-i" data-en-test="${CFG.ind.indexOf(x)}" aria-label="Comment faire le test">?</button>`:"<span></span>"}`).join("")}</div></details>`:""};
+// Repères de l'athlète : valeurs, test à faire, demande de modification au coach
+const REP=()=>[...ALL.map(([k,l,u])=>({k,nom:l,u})),...(CFG.ind||[]).map((x,i)=>({k:indKey(x),nom:x.nom,u:x.u,ti:x.aide?i:null}))];
+const mesReperes=id=>{const al=athOf(id)?.allures||{},l=REP().filter(x=>al[x.k]),dp=D.drp.filter(x=>x.membre_id===id).slice(0,6);if(!(CFG.ind||[]).length&&!l.length)return"";
+  return`<details class="card en-dem-l"${dp.some(x=>x.statut==="en_attente")?" open":""}><summary><h2>Mes repères</h2><span class="pill">${l.length}</span></summary><div class="en-pace" style="grid-template-columns:minmax(0,1fr) auto auto">${l.map(x=>`<b>${esc(x.nom)}</b><span>${esc(al[x.k])} ${esc(x.u||"")}</span>${x.ti!=null?`<button type="button" class="en-i" data-en-test="${x.ti}" aria-label="Comment faire le test">?</button>`:"<span></span>"}`).join("")||`<span class="hint">Pas encore de repère.</span>`}</div>
+  ${dp.map(x=>`<div class="en-dem" style="border-color:${x.statut==="acceptee"?"var(--ok)":x.statut==="refusee"?"var(--line)":"var(--warn)"}"><span>${esc(x.nom)} : <b>${esc(x.valeur)}</b>${x.motif?` | ${esc(x.motif)}`:""}</span><b>${x.statut==="acceptee"?"Acceptée":x.statut==="refusee"?"Refusée":"En attente du coach"}</b></div>`).join("")}
+  <button type="button" class="btn sec" data-en-drp>Envoyer une demande de modification</button></details>`};
+function demanderRepere(id){const al=athOf(id)?.allures||{},R=REP(),f={k:R[0]?.k,v:"",m:""};
+  const draw=()=>ouvrirPanel(`<div style="display:grid;gap:12px" id="en-drp-f"><h2>Modifier un repère</h2><span class="hint">Ta demande part au coach, qui l'accepte ou la refuse.</span>
+    <label>Repère<select id="drp-k">${R.map(x=>`<option value="${esc(x.k)}"${x.k===f.k?" selected":""}>${esc(x.nom)}${al[x.k]?` (actuel : ${esc(al[x.k])})`:""}</option>`).join("")}</select></label>
+    <label>Nouvelle valeur<input id="drp-v" value="${esc(f.v)}" inputmode="decimal" placeholder="${esc(R.find(x=>x.k===f.k)?.u||"")}"></label>
+    <label>Message (test fait, date…)<textarea id="drp-m" rows="2">${esc(f.m)}</textarea></label>
+    <div style="display:flex;gap:8px"><button class="btn acc" id="drp-ok">Envoyer</button><button class="btn sec" data-close>Annuler</button></div></div>`);
+  draw();const p=$("#panel");
+  p.onchange=e=>{if(e.target.id==="drp-k")f.k=e.target.value};p.oninput=e=>{if(e.target.id==="drp-v")f.v=e.target.value;if(e.target.id==="drp-m")f.m=e.target.value};
+  p.onclick=async e=>{const b=e.target.closest("#drp-ok");if(!b)return;if(!f.v.trim())return toast("Indique la nouvelle valeur");if(E.apercu!=null)return toast("Aperçu : rien n'est enregistré");
+    const row={membre_id:id,cle:f.k,nom:R.find(x=>x.k===f.k)?.nom||f.k,valeur:f.v.trim(),motif:f.m.trim()||null,statut:"en_attente"};occupe(b,true);
+    try{const r=await q(sb.from("demandes_reperes").insert(row).select(),"Demande");D.drp.unshift(r?.[0]||{...row,cree_le:new Date().toISOString()});fermer();toast("Demande envoyée au coach");E.renderAthlete()}catch(er){occupe(b,false)}}}
 // Calendrier du mois (athlète, lecture seule) : toucher une séance ouvre son détail
 function aCal(id){const t0=auj(),m0=A.cal||(A.cal=new Date(t0.getFullYear(),t0.getMonth(),1)),fin=new Date(m0.getFullYear(),m0.getMonth()+1,0),deb=monday(m0),ses=sesOf(id),sem=[];for(let d=deb;d<=fin;d=addD(d,7))sem.push(d);
   return`<div class="cal-nav"><button type="button" class="btn sec small" data-acal-m="-1">‹</button><b>${m0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</b><button type="button" class="btn sec small" data-acal-m="1">›</button></div>
@@ -864,7 +905,7 @@ function aPlan(id){const W=semaines(id),TW=suiviDe(id).TW,t=iso(auj()),dm=demOf(
   ${mesReperes(id)}
   ${dm.length?`<details class="card en-dem-l"><summary><h2>Mes demandes</h2><span class="pill">${dm.length}</span></summary>${dm.map(x=>`<div class="en-dem" style="border-color:${x.statut==="acceptee"?"var(--ok)":x.statut==="refusee"?"var(--line)":"var(--warn)"}">${libDem(x)}<b>${x.statut==="acceptee"?"Acceptée":x.statut==="refusee"?"Refusée":"En attente du coach"}</b></div>`).join("")}</details>`:""}
   ${W.map(w=>`<details class="en-wk" ${w.w===Math.max(1,TW)?"open":""}><summary><b>S${w.w}</b><span><span class="hint" style="color:var(--ink);font-weight:600">${fwk(w.mon)}</span><br><span class="pill">${esc(phn(w.phase))}</span></span><span>${w.ses.some(s=>/OBJECTIF/.test(s.texte))?`<b style="color:var(--red);font-size:14px">objectif</b>`:dec(w.ses.reduce((x,s)=>x+(s.duree||0),0)/60)+" h"}</span></summary>
-    ${w.ses.map(s=>{const r=resOf(s.id),p=attente(id).some(x=>x.seance_id==s.id||x.autre_seance_id==s.id);return`<button class="en-ses ${s.cle?"cle":""}" data-en-sd="${s.id}"><span>${WK[(pd(s.date).getDay()+6)%7]}${momentDe(id,s)?`<br>${momentDe(id,s)}`:""}</span><span>${esc(clair(s.texte))}${r?` <span class="en-dot" style="background:${r.faite?FEU[r.feu]?.[1]:"var(--red)"}"></span>`:""}${p?`<small>demande en attente</small>`:s.date===t?`<small>aujourd'hui</small>`:""}</span></button>`}).join("")}</details>`).join("")}`}`}
+    ${w.ses.map(s=>{const r=resOf(s.id),p=attente(id).some(x=>x.seance_id==s.id||x.autre_seance_id==s.id);return`<button class="en-ses ${s.cle?"cle":""}" data-en-sd="${s.id}"><span>${WK[(pd(s.date).getDay()+6)%7]}${momentDe(id,s)?`<br>${momentDe(id,s)}`:""}</span><span>${esc(clair(s.texte))}${r?` <span class="en-dot" style="background:${r.faite?FEU[r.feu]?.[1]:"var(--red)"}"></span>`:""}${cibleDe(id,s.texte)?`<small class="en-cible">${esc(cibleDe(id,s.texte))}</small>`:""}${p?`<small>demande en attente</small>`:s.date===t?`<small>aujourd'hui</small>`:""}</span></button>`}).join("")}</details>`).join("")}`}`}
 function aBilan(id,s){const D2=decision(s),faites=s.fx.filter(x=>x.f).length,h=s.wks.reduce((a,w)=>a+w.hr,0),km=s.wks.reduce((a,w)=>a+w.km,0),B=badges(id),G=[...CFG.grades].sort((a,b)=>a[1]-b[1]);
   return`<div class="card"><h2>Mon bilan</h2><div class="en-kpi"><span><strong>${faites}/${s.fx.length}</strong>séances faites</span><span><strong>${dec(h)} h</strong>${km?`| ${dec(km,0)} km`:"d'effort"}</span><span><strong>${s.reg4??"–"}${s.reg4==null?"":" %"}</strong>assiduité 4 sem.</span></div>
     ${s.wks.length?`<div class="en-note" style="border-color:${D2[2]}"><b>Semaine prochaine : ${D2[0].toLowerCase()}</b> (${D2[1]}).</div>`:""}<span class="hint">${B.filter(x=>x.ok).length} badge${B.filter(x=>x.ok).length>1?"s":""} sur ${B.length} | ${s.xp} points</span></div>
@@ -900,6 +941,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#entrainement"
   if(E.apercu!=null&&("enSend" in d||"enSkipok" in d||"enRedo" in d||d.enHab!==undefined))return toast("Aperçu : rien n'est enregistré");
   if(d.enA){A.sub=d.enA;return re()}if(d.enInfo)return info(d.enInfo);
   if(d.enSi){A.si=+d.enSi;A.phase="signal";return re()}
+  if("enDrp" in d)return demanderRepere(id);
   if(d.enPv){A.pv=d.enPv;return re()}if(d.acalM){A.cal=new Date(A.cal.getFullYear(),A.cal.getMonth()+(+d.acalM),1);return re()}
   if(d.enPast){A.past=d.enPast;A.phase="signal";scrollTo(0,0);return re()}if("enAuj" in d){A.past=null;A.phase="signal";return re()}
   const se=jourSeances(id).se;
