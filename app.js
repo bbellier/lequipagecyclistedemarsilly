@@ -27,7 +27,7 @@
 // =====================================================================
 const SUPABASE_URL = "https://dmhuhkgnrxgxqxgxqxkf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H07oICbFso7EE1EIz8BgjQ_6Pgzm4xo";   // clé publique, faite pour être visible
-const VERSION = "2026-12-01j";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
+const VERSION = "2026-12-01l";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
 const CLUB = "L'Équipage Cycliste de Marsilly";
 
 const configOK = !SUPABASE_URL.includes("A_REMPLACER") && !SUPABASE_KEY.includes("A_REMPLACER");
@@ -238,13 +238,20 @@ const CFG0={xpBase:5,xpDiv:10,xpWeek:30,xpHab:5,orangeUp:2,bonusDown:2,fatOrange
   citations:["Le plus dur, c'est de lacer ses chaussures. Après, tu es déjà en route.","Une séance faite vaut mieux qu'une séance parfaite.","Lentement aujourd'hui, c'est vite le jour J.","La régularité bat le talent quand le talent ne s'entraîne pas.","Tu n'as pas besoin d'envie, juste de commencer. L'envie arrive en chemin.","Chaque kilomètre d'aujourd'hui est un kilomètre de moins à craindre le jour de la course.","Fatigué ? Fais-la courte. Pas motivé ? Fais-la quand même.","Le corps progresse pendant le repos, le mental pendant l'effort.","Personne ne regrette une sortie, tout le monde regrette celle qu'il a sautée.","Petit pas, grande saison.","Respire, souris, pédale.","Le vent de face d'aujourd'hui, c'est la force de demain.","Sois fière de la séance, pas seulement du chrono.","On ne monte pas la montagne d'un coup : on enchaîne les virages.","L'équipage avance ensemble : une séance de plus pour toi, une victoire de plus pour le club."]};
 // Modèle de prépa : chaque nombre utilisé par le générateur de plan (modifiable dans Coach › Modèle de prépa)
 CFG0.m={vol:{deb:60,int:68,conf:75},pic:105,recupN:4,recupPct:70,spec:35,taper1:75,taperFin:55,taperSeul:60,qual:20,longC:32,longV:50,
-  tri:{N:20,V:50,CAP:30},pf:5,midi:60,renfo:30,maxSes:{deb:4,int:5,conf:6},vise:50,minD:{CAP:30,V:60,N:30},vmaEF:70,vma5k:93,
-  zones:{I1:{fc:[60,75],fcm:[55,68]},I2:{fc:[75,85],fcm:[68,78]},I3:{fc:[86,92],fcm:[79,86]},I4:{fc:[93,100],fcm:[87,92]},I5:{fc:[100,103],fcm:[92,97]},I6:{fc:[103,106],fcm:[97,100]},I7:{fc:[0,0],fcm:[0,0]}},cssEF:115,c10:96};
+  tri:{N:20,V:50,CAP:30},pf:5,midi:60,renfo:30,varF:10,maxSes:{deb:4,int:5,conf:6},vise:50,minD:{CAP:30,V:60,N:30},vmaEF:70,vma5k:93,
+  zones:{I1:{nom:"Récupération",mot:"tranquille",c:"footing très lent",v:"tourner les jambes",n:"nage souple",fc:[60,75],fcm:[55,68]},
+    I2:{nom:"Endurance",mot:"facile",c:"on parle facilement",v:"sortie longue",n:"nage continue facile",fc:[75,85],fcm:[68,78]},
+    I3:{nom:"Tempo",mot:"rythme soutenu",c:"rythme marathon à semi",v:"soutenu sur le plat",n:"nage soutenue",fc:[86,92],fcm:[79,86]},
+    I4:{nom:"Seuil",mot:"rythme dur",c:"rythme 10 km, tenable 30 à 60 min",v:"effort type contre-la-montre 1 h",n:"allure CSS",fc:[93,100],fcm:[87,92]},
+    I5:{nom:"VMA",mot:"vite",c:"rythme 3 000 à 5 000 m, 3 à 8 min",v:"efforts de 3 à 8 min à fond",n:"100 à 200 m rapides",fc:[100,103],fcm:[92,97]},
+    I6:{nom:"Anaérobie",mot:"très vite",c:"30 s à 2 min très vite",v:"côtes courtes à bloc",n:"25 à 50 m très vite",fc:[103,106],fcm:[97,100]},
+    I7:{nom:"Sprint",mot:"sprint",c:"moins de 20 s à fond",v:"sprint",n:"15 m à fond",fc:[110,110],fcm:[100,100]}},cssEF:115,c10:96};
 // Séances de qualité par phase : [Base, Base 2, Spécifique, Affûtage]
 CFG0.q={CAP:["dont 6×(1' vite / 1' lent)","dont 3×8' seuil","dont 3×12' allure course","dont 3×5' allure course"],V:["dont 3×10' tempo","dont 3×12' seuil","dont 2×20' allure course","dont 3×8' allure course"],N:["éducatifs + 8×100","5×300","4×400 allure course","4×100 allure course"]};
 // Bibliothèque de séances types (calendrier, qualité), indicateurs des athlètes, 3 dernières séances avant l'objectif, messages personnalisés
 // Fond : séance continue. Spécifique : échauffement, effort, retour au calme ; ph = phases où le générateur la place (0 Fond, 1 Fond + rythme, 2 Prépa objectif, 3 Affûtage)
-const TF=(nom,s,d,c,cle)=>({nom,s,k:"fond",st:false,d,c,cle:!!cle}),TS=(nom,s,n,w,i,r)=>({nom,s,k:"spe",st:true,ech:15,n,w,i,r,rac:10,cle:false}),TL=(nom,s,d,c)=>({nom,s,k:"spe",st:false,d,c,cle:false});
+const BL=(n,w,i,r)=>[{b:"ech",i:"EF",d:15},{b:"exo",n,d:w,i,r},{b:"rac",i:"EF",d:10}];   // échauffement, exercice, retour au calme
+const TF=(nom,s,d,c,cle)=>({nom,s,k:"fond",st:false,d,c,cle:!!cle}),TS=(nom,s,n,w,i,r)=>({nom,s,k:"spe",st:true,bl:BL(n,w,i,r),cle:false}),TL=(nom,s,d,c)=>({nom,s,k:"spe",st:false,d,c,cle:false});
 CFG0.types=[TF("Footing","CAP",45,"EF"),TF("Sortie longue course","CAP",90,"EF",1),TF("Vélo","V",90,"EF"),TF("Sortie longue vélo","V",180,"EF",1),TF("Natation","N",45,"continu souple"),TF("Renfo","Renfo",30,"+ gainage"),TF("Enchaînement","V",90,"EF + CAP 20' enchaînée",1),
   TS("Fractionné court","CAP",6,1,"vite",1,[0]),TS("Seuil course","CAP",3,8,"seuil",2,[1]),TS("Allure objectif course","CAP",3,12,"allure course",3,[2]),TS("Rappel allure course","CAP",3,5,"allure course",2,[3]),
   TS("Tempo vélo","HT",3,10,"tempo",5,[0]),TS("Seuil vélo","HT",3,12,"seuil",4,[1]),TS("Allure objectif vélo","V",2,20,"allure course",5,[2]),TS("Rappel allure vélo","V",3,8,"allure course",3,[3]),
@@ -291,23 +298,25 @@ const GLO0=[["EF","facile","Tu peux parler sans être essoufflé. C'est la major
   ["HT","vélo d'intérieur","Home trainer ou vélo de salle."],["éducatifs","exercices de technique","Exercices pour nager mieux : jambes seules, un bras après l'autre, respiration…"],
   ["enchaînée","juste après","Tu cours dès la fin du vélo, sans pause."],["Renfo","renfo","Gainage, squats, fentes, pompes. Sans matériel."],
   ["Activation","réveil musculaire","Séance courte avec quelques accélérations, la veille de l'objectif."],["clé","séance clé","La plus importante de la semaine : ne la saute pas."]];
-const GLO=()=>GLO0;   // mots fixes (plus d'édition)
-const lex=k=>GLO().find(g=>g[0]===k)?.[1]||GLO0.find(g=>g[0]===k)?.[1]||k;   // mot affiché pour un terme technique
+const KZ={souple:"I1",EF:"I2",tempo:"I3",seuil:"I4",vite:"I5","anaérobie":"I6",sprint:"I7"};   // intensité → zone (le rythme d'objectif dépend de la distance)
+const lex=k=>(KZ[k]&&CFG.m?.zones?.[KZ[k]]?.mot)||GLO0.find(g=>g[0]===k)?.[1]||k;   // mot affiché : terme courant de la zone, sinon lexique
+const GLO=()=>GLO0.map(g=>KZ[g[0]]?[g[0],lex(g[0]),g[2]]:g);
 const maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const momentDe=(id,s)=>{const J=athOf(id)?.jours_detail||{},di=(pd(s.date).getDay()+6)%7;return(/^Renfo/.test(s.texte)?J[di]?.r:J[di]?.m)||""};
 const termes=t=>GLO().filter(g=>g[0]==="×"?/\d×/.test(t):g[0]==="clé"?false:new RegExp(`(^|[^\\p{L}])${g[0]}([^\\p{L}]|$)`,"u").test(t));
 const termesH=(t,cle)=>{const l=termes(t);if(cle)l.push(GLO().at(-1));return l.length?`<div class="en-chips">${l.map(g=>`<button type="button" class="en-term" data-en-glo="${esc(g[1])}">${esc(g[1])}<b>i</b></button>`).join("")}</div><p class="en-note en-glo-x" style="margin:0" hidden></p>`:""};
 // Texte d'une séance en clair : disciplines en toutes lettres, minutes écrites
 // Mots de tous les jours : allure stockée → rythme ressenti
-const MOT=()=>[[/éducatifs/g,lex("éducatifs")],[/continu souple/g,`nage ${lex("souple")} sans t'arrêter`],[/allure course/g,lex("allure course")],[/\btempo\b/g,lex("tempo")],[/\bseuil\b/g,lex("seuil")],[/\bsouples\b/g,lex("souple")+"s"],[/\bsouple\b/g,lex("souple")],[/\benchaînée\b/g,lex("enchaînée")+", sans pause"],[/^Activation/,maj(lex("Activation"))],[/\bEF\b/g,lex("EF")]];
+const MOT=()=>[[/éducatifs/g,lex("éducatifs")],[/continu souple/g,`nage ${lex("souple")} sans t'arrêter`],[/allure course/g,lex("allure course")],[/\btempo\b/g,lex("tempo")],[/\bseuil\b/g,lex("seuil")],[/\bsouples\b/g,lex("souple")+"s"],[/\bsouple\b/g,lex("souple")],[/\benchaînée\b/g,lex("enchaînée")+", sans pause"],[/\banaérobie\b/g,lex("anaérobie")],[/\bsprint\b/g,lex("sprint")],[/\bvite\b/g,lex("vite")],[/^Activation/,maj(lex("Activation"))],[/\bEF\b/g,lex("EF")]];
 const parts=t=>String(t||"").split(/ \+ (?=(?:N|V|HT|CAP|Renfo) )/);   // « N 40' : éducatifs + 8×100 » reste une seule partie
 const mots=t=>MOT().reduce((x,[r,n])=>x.replace(r,n),String(t||""));
 const clair=t=>mots(parts(t).map(g=>g.replace(/^N /,"Natation ").replace(/^V /,"Vélo ").replace(/^HT /,"Vélo d'intérieur ").replace(/^CAP /,"Course ")).join(" + ")).replace(/(\d+)'/g,"$1 min").replace(/ : /," | ");
 const ZL=new Proxy({},{get:(o,k)=>lex(k)}),ZL0={"allure course":1,souple:1,EF:1,tempo:1,seuil:1,"anaérobie":1,sprint:1,vite:1};
 // Zones I1 à I7 : intensité → zone ; % FC seuil et % FC max par zone (Mon modèle › Règles › Zones), et ce que la zone évoque par sport
 const ZI={souple:"I1",EF:"I2",tempo:"I3",seuil:"I4","allure course":"I3",vite:"I5","anaérobie":"I6",sprint:"I7"};
-const ZDESC={I1:["Récupération","footing très lent","tourner les jambes","nage souple"],I2:["Endurance","on parle facilement","sortie longue","nage continue facile"],I3:["Tempo","rythme marathon à semi","soutenu sur le plat","nage soutenue"],
-  I4:["Seuil","rythme 10 km, tenable 30 à 60 min","effort type contre-la-montre 1 h","allure CSS"],I5:["VMA","rythme 3 000 à 5 000 m, 3 à 8 min","efforts de 3 à 8 min à fond","100 à 200 m rapides"],I6:["Anaérobie","30 s à 2 min très vite","côtes courtes à bloc","25 à 50 m très vite"],I7:["Sprint","moins de 20 s à fond","sprint","15 m à fond"]};   // ZL.seuil → mot affiché (lexique)
+const ZR={souple:0,EF:1,tempo:2,"allure course":2.5,seuil:3,vite:4,"anaérobie":5,sprint:6},ix=x=>Object.keys(ZL0).find(k2=>String(x).trim().startsWith(k2))||"EF";
+// Blocs d'une séance construite, lus dans le texte : « dont 15' EF, 3×8' seuil récup 2', 3' souple, 10' EF »
+const ITEMS=rest=>{if(!/^dont /.test(rest||""))return null;const l=rest.slice(5).split(", ").map(x=>{let m=x.match(/^(\d+)×(\d+)' (.+?) récup (\d+)'$/);if(m)return{n:+m[1],d:+m[2],i:ix(m[3]),r:+m[4]};m=x.match(/^(\d+)' (.+)$/);return m&&ZL0[ix(m[2])]&&m[2].trim().startsWith(ix(m[2]))?{n:1,d:+m[1],i:ix(m[2])}:null});return l.every(Boolean)?l:null};   // ZL.seuil → mot affiché (lexique)
 // Repères d'allure (colonne entrainement_athletes.allures)
 const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["c_10","Course | à fond sur 10 km","min/km","5:05"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
 const mmss=s=>{const m=String(s??"").trim().match(/^(\d+)(?:\s*[:'h,.]\s*(\d{1,2}))?/);return m?+m[1]*60+(+(m[2]||0)):null};
@@ -327,14 +336,14 @@ function zones(al,G){al=al||{};const Z={},tri=G?.sport==="tri"?TRI[G.distance]:n
 // Fréquence cardiaque visée : % de la FC seuil (course ou vélo), sinon % de la FC max (Mon modèle › Règles › Zones cardio)
 const zoneDe=(x,G)=>x==="allure course"?(G?.sport==="run"&&+G.distance<=10?"I4":"I3"):ZI[x]||"I2";
 function fcZ(al,k,x,G){al=al||{};if(k==="n")return"";const s=+(k==="v"?al.i_fcseuilv||al.i_fcseuil*.95:al.i_fcseuil)||0,mx=+al.i_fcmax||0,Z0=CFG.m.zones?.[zoneDe(x,G)],z=s?Z0?.fc:mx?Z0?.fcm:null;
-  if(!z||!z[1])return"";const b=s||mx;return`${Math.round(b*z[0]/100)}–${Math.round(b*z[1]/100)} bpm`}
+  if(!z||!z[1])return"";const b=s||mx,lo=Math.round(b*z[0]/100),hi=Math.round(b*z[1]/100);return`${lo===hi?Math.min(lo,mx||lo):lo+"–"+hi} bpm`}
 const zf=(z,k)=>z.u===" km/h"?`${dec(z[k],z[k]<10?1:0)} km/h`:`${fmss(z[k])}${z.u}`;
 const ZK=["EF","tempo","seuil","allure course"],ZN={c:"Course",v:"Vélo",n:"Natation"};
 const paceH=(al,G)=>{const Z=zones(al,G),k=Object.keys(Z);return k.length?`<div class="en-pace"><span></span>${["EF","seuil","allure course"].map(x=>`<span class="hint">${ZL[x]}</span>`).join("")}${k.map(s=>`<b>${ZN[s]}</b>${["EF","seuil","allure course"].map(x=>`<span>${zf(Z[s],x)}</span>`).join("")}`).join("")}</div>`:`<span class="hint">Renseigne au moins une allure pour voir les repères.</span>`};
 // Cible principale d'une séance pour les aperçus : « I4 ≈ 4:28/km | 155–162 bpm »
 const KI=["sprint","anaérobie","vite","allure course","seuil","tempo","souple"];
-function cible(al,G,t){t=String(t||"");const m=t.match(/^(N|V|HT|CAP) /);if(!m)return"";const k=DK[m[1]],st=t.match(/×\d+' (.+?) récup|, \d+' (.+?), \d+' EF$/),x=(st&&Object.keys(ZL0).find(y=>(st[1]||st[2]||"").startsWith(y)))||KI.find(y=>new RegExp(`\\b${y}\\b`).test(t))||"EF";
-  const z=zones(al,G)[k],p=x==="sprint"?"":z&&z[x]?zf(z,x):"",c=fcZ(al,k,x,G);return`${zoneDe(x,G)} ${INT.find(y=>y[0]===x)?.[1]||x}${p||c?" ≈ "+[p,c].filter(Boolean).join(" | "):""}`}
+function cible(al,G,t){t=String(t||"");const m=t.match(/^(N|V|HT|CAP) (?:\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!m)return"";const k=DK[m[1]],it=ITEMS(m[2]),x=it?it.reduce((b,y)=>ZR[y.i]>ZR[b]?y.i:b,"souple"):KI.find(y=>new RegExp(`\\b${y}\\b`).test(t))||"EF";
+  const z=zones(al,G)[k],p=x==="sprint"?"":z&&z[x]?zf(z,x):"",c=fcZ(al,k,x,G);return`${zoneDe(x,G)} ${lex(x)}${p||c?" ≈ "+[p,c].filter(Boolean).join(" | "):""}`}
 const cibleDe=(id,t)=>{const a=athOf(id);return a?cible(a.allures,mainG(goalsOf(id)),t):""};
 // Détail d'une séance : déroulé, allures, distance estimée, lexique
 const DK={N:"n",V:"v",HT:"v",CAP:"c"};
@@ -343,9 +352,9 @@ function detailH(s,id){const a=athOf(id),G=mainG(goalsOf(id)),Z=zones(a?.allures
   if(/OBJECTIF/.test(t))return`<h2 style="text-transform:none">${esc(t.replace("OBJECTIF : ","Objectif : "))}</h2><span class="hint">Le jour J. Échauffe-toi 15 à 20 min, pars prudemment, mange et bois tôt.</span>`;
   parts(t).forEach(g=>{const m=g.match(/^(N|V|HT|CAP|Renfo) (\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!m){L.push(esc(clair(g)));return}const k=DK[m[1]],z=Z[k],d=dur(m[2]),rest=m[3],nm={N:"Natation",V:"Vélo",HT:"Home trainer",CAP:"Course"}[m[1]];
     if(z)km+=d/60*z.v;const al=x=>{const p=x==="sprint"?"à fond":z&&z[x]?zf(z,x):"",c=fcZ(a?.allures,k,x,G);return` <b>${zoneDe(x,G)}${p||c?" ≈ "+[p,c].filter(Boolean).join(" | "):""}</b>`};
-    const st=rest.match(/^dont (\d+)' (.+?), (?:(\d+)×(\d+)' (.+?) récup (\d+)'|(\d+)' (.+?)), (\d+)' (.+)$/);   // séance construite : échauffement, corps, retour au calme
-    if(st){const ech=+st[1],rac=+st[9],ix=x=>Object.keys(ZL0).find(k2=>x.trim().startsWith(k2))||"EF",dit=x=>ix(x)==="vite"?"vite":"au "+ZL[ix(x)],corps=st[3]?`<b>${st[3]} × ${st[4]} min ${dit(st[5])}</b>${al(ix(st[5]))} avec ${st[6]} min faciles entre chaque`:`<b>${st[7]} min ${dit(st[8])}</b>${al(ix(st[8]))}`;
-      L.push(`${nm} ${fmn(d)} : ${ech} min faciles pour te chauffer${al("EF")}, puis ${corps}, ${rac} min faciles pour finir.`);return}
+    const it=ITEMS(rest);   // séance construite : blocs les uns après les autres
+    if(it){const ez=x=>ZR[x]<=1,txt=it.map((b,j)=>b.n>1?`<b>${b.n} × ${b.d} min ${lex(b.i)}</b>${al(b.i)} avec ${b.r} min ${lex("souple")} entre chaque`:ez(b.i)?`${b.d} min ${lex(b.i)}${al(b.i)}${j===0?" pour te chauffer":j===it.length-1?" pour finir":" pour récupérer"}`:`<b>${b.d} min ${lex(b.i)}</b>${al(b.i)}`);
+      L.push(`${nm} ${fmn(d)} : ${txt.join(", puis ")}.`);return}
     const q=rest.match(/(\d+)×\((\d+)' vite \/ (\d+)' lent\)/)||rest.match(/(\d+)×(\d+)'\s*(tempo|seuil|allure course|vite)/),sw=k==="n"&&rest.match(/(\d+)×(\d+)/);
     if(m[1]==="Renfo"){L.push(`Renforcement ${fmn(d)} : 3 tours de gainage 30 s, squats, fentes, pompes.`);return}
     if(sw){const zz=/allure course/.test(rest)?"allure course":/éducatifs/.test(rest)?"tempo":"seuil";L.push(`Natation ${fmn(d)} : 200 m tranquille pour te chauffer${/éducatifs/.test(rest)?", 4×50 m d'exercices de technique":""}, puis <b>${sw[1]}×${sw[2]} m</b> au ${ZL[zz]}${al(zz)} avec 20 s de pause entre chaque, 100 m tranquille pour finir.`);return}
@@ -398,29 +407,30 @@ function gen(a,goals,offs){const M_=CFG.m,G=mainG(goals),st0=monday(pd(a.debut))
   // Préférences par jour (jours_detail) : s = sports possibles (vide = tous), m = moment, r = renfo (moment) ; midi = 1h max
   const JD=a.jours_detail||{},ok=(di,k)=>{const l=JD[di]?.s;return!l?.length||l.includes(k==="HT"?"V":k)},RF=[0,1,2,3,4,5,6].filter(di=>JD[di]?.r),srt=k=>l=>[...l.filter(d=>ok(d,k)),...l.filter(d=>!ok(d,k))];
   const weeks=ph.map((x,i)=>{const m=Math.max(vol[i]*60*.5,vol[i]*60-(x==="Course"?0:M_.renfo*RF.length)),ses=[],q2=!["Récup","Course"].includes(x),g=x==="Base 1"||x==="Base"?0:x==="Base 2"?1:x==="Spécifique"?2:3;
-    const intDe=t=>t.st?t.i:KI.find(y=>new RegExp(`\\b${y}\\b`).test(t.c||""))||"EF",PI=[["vite","tempo","anaérobie","sprint"],["seuil","tempo"],["allure course"],["allure course","seuil"]][g];
+    const intDe=t=>t.st?(t.bl||[]).filter(b=>b.b==="exo").reduce((x,b)=>ZR[b.i]>ZR[x]?b.i:x,"EF"):KI.find(y=>new RegExp(`\\b${y}\\b`).test(t.c||""))||"EF",PI=[["vite","tempo","anaérobie","sprint"],["seuil","tempo"],["allure course"],["allure course","seuil"]][g];
     const deSport=(t,sp0)=>sp0==="V"?["V","HT"].includes(t.s):t.s===sp0;
     const QT=(sp0,d)=>{const L0=(CFG.types||[]).filter(t=>["spe","both"].includes(t.k)&&deSport(t,sp0)),L1=L0.filter(t=>PI.includes(intDe(t))),t=(L1.length?L1:L0)[i%Math.max(1,(L1.length?L1:L0).length)];
       if(!t){const c=CFG0.q[sp0==="HT"?"V":sp0][g];return sp0==="N"?`N ${fm(d)} : ${c}`:`${sp0==="V"?"HT":sp0} ${fm(d)} ${c}`}
       if(!t.st)return t.s==="N"?`N ${fm(d)} : ${t.c}`:`${t.s} ${fm(d)} ${t.c}`;
-      const corps=+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0,reste=Math.max(15,d-corps),ech=Math.max(10,r5(reste*.6)),rac=Math.max(5,reste-ech);   // échauffement et retour au calme ajustés au temps de la séance
-      return txtType({...t,ech,rac})};
+      return txtType(ajuste(t,d))};   // échauffement et retour au calme ajustés au temps de la séance
+    const VF=(+M_.varF||0)/100,rnd=x=>{const y=Math.sin(x)*43758.5453;return(y-Math.floor(y))*2-1},sd=String(a.membre_id??"")+a.debut,h0=[...sd].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
+    const vf=(k,j,n)=>{const r=rnd(h0+i*97.3+k*13.7+j*7.1),sg=(j+(rnd(h0+i*31.7+k*5.3)>0?1:0))%2?1:-1;return n>1?1+VF*sg*(.5+Math.abs(r)/2)*(n%2&&j===n-1?0:1):1+VF*r};   // une plus longue, une plus courte (± 50 à 100 % de varF) ; stable à chaque calcul
     let nf=0;const FT=(sp0,d,def)=>{const L=(CFG.types||[]).filter(t=>["fond","both"].includes(t.k)&&!t.cle&&deSport(t,sp0));if(!L.length)return def;const t=L[(i+nf++)%L.length];
-      if(!t.st)return t.s==="N"?`N ${fm(d)} : ${t.c||"continu souple"}`:`${t.s} ${fm(d)} ${t.c||"EF"}`;const corps=+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0,reste=Math.max(15,d-corps),ech=Math.max(10,r5(reste*.6));return txtType({...t,ech,rac:Math.max(5,reste-ech)})};
+      if(!t.st)return t.s==="N"?`N ${fm(d)} : ${t.c||"continu souple"}`:`${t.s} ${fm(d)} ${t.c||"EF"}`;return txtType(ajuste(t,d))};
     const others=srt(sp==="run"?"CAP":sp==="bike"?"V":"N")(days.filter(d=>d!==L)),after=days.includes((L+1)%7)&&ok((L+1)%7,"CAP")?(L+1)%7:null,add=(di,t,mn,cle)=>ses.push({di,t,min:mn,cle});
     if(sp==="run"){const lg=Math.min(km<=10?80:km<=21?110:km<=42?150:Math.min(240,150+(km-42)*3),m*M_.longC/100),n=others.length-1;add(L,`CAP ${fm(r5(lg))} EF`,r5(lg),true);
-      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("CAP",d):`CAP ${fm(d)} EF`,d,q2)}others.slice(1).forEach(di=>{const d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,FT("CAP",d,`CAP ${fm(d)} EF`),d,false)})}
+      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("CAP",d):`CAP ${fm(d)} EF`,d,q2)}others.slice(1).forEach((di,j)=>{const d=r5(Math.min(lg*.85,(m-lg-m*M_.qual/100)/Math.max(1,n))*vf(1,j,n));add(di,FT("CAP",d,`CAP ${fm(d)} EF`),d,false)})}
     else if(sp==="bike"){const lg=Math.min(Math.min(420,Math.max(120,km*2.2)),m*M_.longV/100),n=others.length-1;add(L,`V ${fm(r5(lg))} EF`,r5(lg),true);
-      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("V",d):`V ${fm(d)} souple`,d,q2)}others.slice(1).forEach((di,j)=>{const rf=!RF.length&&j===n-1&&g<2,d=r5((m-lg-m*M_.qual/100)/Math.max(1,n));add(di,rf?`Renfo ${M_.renfo}' + gainage`:FT("V",d,`V ${fm(d)} EF`),rf?M_.renfo:d,false)})}
+      if(others.length){const d=r5(m*M_.qual/100);add(others[0],q2?QT("V",d):`V ${fm(d)} souple`,d,q2)}others.slice(1).forEach((di,j)=>{const rf=!RF.length&&j===n-1&&g<2,d=r5(Math.min(lg*.85,(m-lg-m*M_.qual/100)/Math.max(1,n))*vf(2,j,n));add(di,rf?`Renfo ${M_.renfo}' + gainage`:FT("V",d,`V ${fm(d)} EF`),rf?M_.renfo:d,false)})}
     else{const sh={N:M_.tri.N/100,V:M_.tri.V/100,CAP:M_.tri.CAP/100},k={Natation:"N",Vélo:"V","Course à pied":"CAP"}[a.point_faible];if(k){sh[k]+=M_.pf/100;sh[k==="V"?"CAP":"V"]-=M_.pf/100}
       const rot=others.filter(d=>d!==after).map((d,j)=>[d,["N","CAP","V","N","CAP"][j%5]]);
       rot.forEach((r,j)=>{if(ok(r[0],r[1]))return;const l=rot.findIndex((z,y)=>y>j&&ok(r[0],z[1])&&ok(z[0],r[1]));if(l>0)[r[1],rot[l][1]]=[rot[l][1],r[1]];else r[1]=["N","CAP","V"].find(k2=>ok(r[0],k2))||r[1]});   // sport du jour selon les préférences
       const nN=rot.filter(r=>r[1]==="N").length||1,nV=rot.filter(r=>r[1]==="V").length,nC=rot.filter(r=>r[1]==="CAP").length;
       const Vt=m*sh.V,Ct=m*sh.CAP,brick=r5(Math.min(G.distance==="XL"?60:45,Math.max(10,Ct*.15))),vL=r5(nV?Vt*.7:Vt),cL=after!=null?r5((Ct-brick)*.45):0;
-      add(L,`V ${fm(vL)} EF + CAP ${fm(brick)} enchaînée`,vL+brick,true);if(after!=null)add(after,`CAP ${fm(cL)} EF`,cL,true);let qN=0,qC=0,qV=0;
-      rot.forEach(([di,kk])=>{if(kk==="N"){const d=r5(m*sh.N/nN);add(di,!qN&&q2?QT("N",d):FT("N",d,`N ${fm(d)} : continu souple`),d,!qN);qN=1}
-        else if(kk==="CAP"){const d=r5((Ct-brick-cL)/Math.max(1,nC));add(di,!qC&&q2?QT("CAP",d):FT("CAP",d,`CAP ${fm(d)} EF`),d,false);qC=1}
-        else{const d=r5((Vt-vL)/Math.max(1,nV));add(di,!qV&&q2?QT("V",d):FT("V",d,`V ${fm(d)} EF`),d,false);qV=1}})}
+      add(L,`V ${fm(vL)} EF + CAP ${fm(brick)} enchaînée`,vL+brick,true);if(after!=null)add(after,`CAP ${fm(cL)} EF`,cL,true);let qN=0,qC=0,qV=0,jN=0,jC=0,jV=0;
+      rot.forEach(([di,kk])=>{if(kk==="N"){const d=r5(m*sh.N/nN*vf(3,jN++,nN));add(di,!qN&&q2?QT("N",d):FT("N",d,`N ${fm(d)} : continu souple`),d,!qN);qN=1}
+        else if(kk==="CAP"){const d=r5((Ct-brick-cL)/Math.max(1,nC)*vf(4,jC++,nC));add(di,!qC&&q2?QT("CAP",d):FT("CAP",d,`CAP ${fm(d)} EF`),d,false);qC=1}
+        else{const d=r5(Math.min(vL*.85,(Vt-vL)/Math.max(1,nV))*vf(5,jV++,nV));add(di,!qV&&q2?QT("V",d):FT("V",d,`V ${fm(d)} EF`),d,false);qV=1}})}
     // sport non souhaité ce jour → autre sport possible, durée équivalente ; midi → 1h max (hors sortie longue)
     ses.forEach((s,j)=>{const mm=s.t.match(/^(N|V|HT|CAP) (\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!mm||parts(s.t).length>1)return;let k=mm[1],d=dur(mm[2]),t=s.t;
       if(!ok(s.di,k)){const al=["CAP","V","N"].find(z=>ok(s.di,z)),q=/dont|×/.test(mm[3]);d=r5(d*({CAP:{V:1.3,N:.8},V:{CAP:.7,N:.6},HT:{CAP:.7,N:.6},N:{V:1.4,CAP:1}}[k][al]||1));k=al;
@@ -442,9 +452,9 @@ E.charger=async()=>{if(!sb)return;const t=n=>sb.from(n).select("*").then(r=>r.er
   const [rg,ath,obj,off,ses,res,ref,dem,drp]=await Promise.all(["reglages_entrainement","entrainement_athletes","objectifs","indisponibilites","seances","ressentis","reflexes_jours","demandes_seances","demandes_reperes"].map(t));
   CFG=Object.assign(JSON.parse(JSON.stringify(CFG0)),rg[0]?.data||{});const M0=JSON.parse(JSON.stringify(CFG0.m)),m1=CFG.m||{};
   CFG.m={...M0,...m1};for(const k of ["vol","tri","maxSes","minD"])CFG.m[k]={...M0[k],...(m1[k]||{})};CFG.q={...CFG0.q,...(CFG.q||{})};if(!Array.isArray(CFG.glo))CFG.glo=JSON.parse(JSON.stringify(GLO0));CFG.info=CFG.info||{};CFG.msg=CFG.msg||{};CFG.glo.forEach(g=>{if(g[0]==="allure course"&&g[1]==="rythme de course")g[1]="rythme d'objectif"});
-  CFG.m.zones={...M0.zones,...(m1.zones||{})};for(const k of ["types","ind"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));
+  CFG.m.zones=Object.fromEntries(Object.entries(M0.zones).map(([z,v])=>[z,{...v,...(m1.zones?.[z]||{})}]));if(!(CFG.m.zones.I7.fcm[1]>0))CFG.m.zones.I7={...CFG.m.zones.I7,fc:[110,110],fcm:[100,100]};for(const k of ["types","ind"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));
   if(Array.isArray(CFG.fin))CFG.fin={...JSON.parse(JSON.stringify(CFG0.fin)),tri:CFG.fin};else CFG.fin={...JSON.parse(JSON.stringify(CFG0.fin)),...(CFG.fin||{})};
-  CFG.types.forEach(t=>{if(!t.k)t.k=t.st||/dont|×/.test(t.c||"")?"spe":"fond"});   // anciennes séances types
+  CFG.types.forEach(t=>{if(!t.k)t.k=t.st||/dont|×/.test(t.c||"")?"spe":"fond";if(t.st&&!t.bl){t.bl=[{b:"ech",i:"EF",d:+t.ech||15},{b:"exo",n:+t.n||1,d:+t.w||10,i:t.i||"EF",r:+t.r||2},{b:"rac",i:"EF",d:+t.rac||10}];["ech","n","w","i","r","rac"].forEach(k=>delete t[k])}});   // anciennes séances types
 for(const id of ["obj","vma"])if(!CFG.ind.some(x=>x.id===id))CFG.ind.unshift(JSON.parse(JSON.stringify(CFG0.ind.find(x=>x.id===id))));appliquerMsg();CFG.habits.forEach((h,i)=>{if(!h.id)h.id=REF0[i]&&!CFG.habits.some(x=>x.id===REF0[i])?REF0[i]:"h"+i+"_"+(h.ic||"x")});
   ref.forEach(r=>{if(r.ref==null&&r.idx!=null)r.ref=REF0[r.idx]});D={ath,obj,off,ses:ses.sort((a,b)=>a.date.localeCompare(b.date)),res,ref,dem:dem.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le))),drp:drp.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le)))};
   if(window.MOCK&&!window.MOCK.enDemo)demo()};
@@ -664,16 +674,23 @@ const mdSale=()=>MD&&JSON.stringify(canon(MD))!==JSON.stringify(canon(CFG));
 const avecCfg=(c,f)=>{const sv=CFG;CFG=c;try{return f()}finally{CFG=sv}};   // exécute f avec un autre modèle (brouillon)
 const SPQ={CAP:"Course",V:"Vélo",N:"Natation"},PHQ=["Base","Base 2","Spécifique","Affûtage"];
 const SPT=[["CAP","Course"],["V","Vélo"],["HT","Home trainer"],["N","Natation"],["Renfo","Renfo"],["Autre","Autre"]];
-const totType=t=>t.st?(+t.ech||0)+(+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0)+(+t.rac||0):+t.d||0;
-const corpsType=t=>t.st?(t.i==="EF"&&!(+t.n>1)?"EF":`dont ${+t.ech||0}' EF, ${+t.n>1?`${+t.n}×${+t.w||0}' ${t.i} récup ${+t.r||0}'`:`${+t.w||0}' ${t.i}`}, ${+t.rac||0}' EF`):t.c;
+const blMin=b=>b.b==="exo"&&+b.n>1?+b.n*(+b.d||0)+(+b.n-1)*(+b.r||0):+b.d||0;
+const totType=t=>t.st?(t.bl||[]).reduce((x,b)=>x+blMin(b),0):+t.d||0;
+const corpsType=t=>{if(!t.st)return t.c;const l=t.bl||[];if(!l.length)return"";if(l.length===1&&!(+l[0].n>1)&&l[0].i==="EF")return"EF";
+  return"dont "+l.map(b=>b.b==="exo"&&+b.n>1?`${+b.n}×${+b.d||0}' ${b.i||"EF"} récup ${+b.r||0}'`:`${+b.d||0}' ${b.i||"EF"}`).join(", ")};
+// Ajuste échauffement et retour au calme au temps de la séance
+const ajuste=(t,d)=>{if(!t.st)return t;const bl=(t.bl||[]).map(b=>({...b})),E_=bl.find(b=>b.b==="ech"),R_=[...bl].reverse().find(b=>b.b==="rac"),corps=bl.filter(b=>b!==E_&&b!==R_).reduce((x,b)=>x+blMin(b),0),reste=Math.max(15,d-corps);
+  if(E_&&R_){E_.d=Math.max(10,r5(reste*.6));R_.d=Math.max(5,reste-E_.d)}else if(E_)E_.d=reste;else if(R_)R_.d=reste;return{...t,bl}};
 const txtType=t=>{const c=corpsType(t);return t.s==="Autre"?c||t.nom:`${t.s} ${fm(totType(t))}${t.s==="N"&&c?" :":""}${c?" "+c:""}`};
-const INT=[["souple","tranquille"],["EF","facile"],["tempo","tempo"],["seuil","seuil"],["allure course","rythme d'objectif"],["vite","vite"],["anaérobie","très vite"],["sprint","sprint"]];
+const INT=["souple","EF","tempo","seuil","vite","anaérobie","sprint","allure course"];
+const optI=(v,M)=>INT.map(k=>`<option value="${k}"${(v||"EF")===k?" selected":""}>${k==="allure course"?"Rythme d'objectif (I3 ou I4)":`${KZ[k]} | ${esc(M.m.zones[KZ[k]].mot||k)}`}</option>`).join("");
+const BK=[["ech","Échauffement"],["exo","Exercice"],["rec","Récup entre deux exercices"],["rac","Retour au calme"]];
 // Réglages chiffrés, groupés par étape du schéma : [chemin, libellé, unité, explication]
 const RG=[["1. Phases",[["m.spec","Part de la phase spécifique","%","Semaines à l'allure de l'objectif, avant l'affûtage"],["m.recupN","Récup toutes les","sem.","Une semaine allégée toutes les N semaines"],["m.recupPct","Volume de la semaine de récup","%","En % de la semaine précédente"],["m.taper1","Affûtage, 1re semaine","%","Objectif long : 2 semaines d'affûtage"],["m.taperFin","Affûtage, dernière semaine","%","La semaine juste avant l'objectif"],["m.taperSeul","Affûtage sur une seule semaine","%","Objectif court"]]],
  ["2. Volume",[["m.vol.deb","Départ débutant","%","1re semaine, en % du temps dispo"],["m.vol.int","Départ intermédiaire","%",""],["m.vol.conf","Départ confirmé","%",""],["m.pic","Pic","%","Volume maximal, en % du temps dispo"]]],
  ["3. Nombre de séances",[["m.maxSes.deb","Maximum débutant","/sem.",""],["m.maxSes.int","Maximum intermédiaire","/sem.",""],["m.maxSes.conf","Maximum confirmé","/sem.",""],["m.vise","Durée visée par séance","min","Temps dispo ÷ cette durée = séances possibles"],["m.minD.CAP","Minimum course","min",""],["m.minD.V","Minimum vélo","min",""],["m.minD.N","Minimum natation","min",""]]],
- ["4. Répartition",[["m.qual","Séance de qualité","%","Part du temps de la semaine"],["m.longC","Sortie longue course (max)","%",""],["m.longV","Sortie longue vélo (max)","%",""],["m.tri.N","Triathlon : natation","%","Total des 3 = 100 %"],["m.tri.V","Triathlon : vélo","%",""],["m.tri.CAP","Triathlon : course","%",""],["m.pf","Bonus point faible","%","Ajouté au sport le plus faible"]]],
- ["5. Ajustements",[["m.midi","Séance du midi (max)","min",""],["m.renfo","Renfo (durée max)","min",""]]],
+ ["4. Répartition",[["m.qual","Séance de qualité","%","Part du temps de la semaine"],["m.longC","Sortie longue course (max)","%",""],["m.longV","Sortie longue vélo (max)","%",""],["m.tri.N","Triathlon : natation","%","Total des 3 = 100 %"],["m.tri.V","Triathlon : vélo","%",""],["m.tri.CAP","Triathlon : course","%",""],["m.pf","Bonus point faible","%","Ajouté au sport le plus faible"],["m.midi","Séance du midi (max)","min",""],["m.renfo","Renfo (durée max)","min",""],["m.varF","Variation des séances","± %","Durées qui changent d'une séance et d'une semaine à l'autre (0 = toutes égales)"]]],
+
  ["Feux et suivi",[["orangeUp","Orange si effort ≥ visé +","",""],["bonusDown","Bonus si effort ≤ visé −","",""],["fatOrange","Orange si fatigue ≥","/5",""],["fatRed","Rouge si fatigue ≥","/5",""],["cut","Orange : séance suivante raccourcie de","%",""],["regLow","Semaine refaite sous","%","Assiduité des 2 dernières semaines"],["regHigh","Progression dès","%",""]]]];
 const PTS=[["xpBase","Points par séance faite",""],["xpDiv","+1 point toutes les","min"],["xpWeek","Bonus semaine pleine",""],["xpHab","Réflexe tenu (par jour)",""]];
 const INFOL={goals:"Objectifs",off:"Indisponibilités",plan:"Plan généré (coach)",sim:"Simulation d'assiduité",xp:"Évolution des points",badges:"Badges",habsC:"Réflexes (coach)",feux:"Feux",loop:"Boucle du jour (athlète)",fuel:"Assiette du jour",habs:"Réflexes (athlète)",allures:"Repères",phases:"Phases",jd:"Préférences par jour",renfo:"Renfo",aplan:"Mon plan (athlète)"};
@@ -707,7 +724,7 @@ function secRegles(){const M_=MD.m,tot=M_.tri.N+M_.tri.V+M_.tri.CAP;
       `1re semaine ${vh(w0)}, pic ${vh(pk)} (semaine ${pk.w}), sur ${dec(MDX.h)} h disponibles.`)}
     ${et(3,"Le nombre de séances",`Le plus petit de : jours disponibles, maximum du niveau (${M_.maxSes.deb} / ${M_.maxSes.int} / ${M_.maxSes.conf}), temps disponible ÷ ${M_.vise} min. Jamais moins de 3.`,
       `${MDX.j.length} jours, maximum ${M_.maxSes[MDX.niv]}, ${dec(MDX.h)} h ÷ ${M_.vise} min = ${Math.floor(MDX.h*60/M_.vise)} → <b>${P.n} séances</b> par semaine.`)}
-    ${et(4,"Le contenu de la semaine",`Le jour long reçoit la sortie longue (au plus ${M_.longC} % du temps en course, ${M_.longV} % à vélo). Une <b>séance spécifique</b> par sport (${M_.qual} % du temps), prise dans tes séances types ; les autres jours, tes séances de fond. Durée minimale : ${M_.minD.CAP} min en course, ${M_.minD.V} min à vélo, ${M_.minD.N} min en natation.`,
+    ${et(4,"Le contenu de la semaine",`Le jour long reçoit la sortie longue (au plus ${M_.longC} % du temps en course, ${M_.longV} % à vélo). Une <b>séance spécifique</b> par sport (${M_.qual} % du temps), prise dans tes séances types ; les autres jours, tes séances de fond, de durées variées (± ${M_.varF} % autour d'une base qui ne dépasse pas 85 % de la sortie longue). Durée minimale : ${M_.minD.CAP} min en course, ${M_.minD.V} min à vélo, ${M_.minD.N} min en natation.`,
       avecCfg(MD,()=>pk.ses.map(x=>`${WK[x.di]} ${clair(x.t)}`).join(" ; "))+".")}</div>
   ${tot!==100?`<div class="card md-alerte">Triathlon : natation + vélo + course = ${tot} %. Il faut 100 %.</div>`:""}
   ${RG.map(([t,l])=>`<div class="card"><h2>${t}</h2>${l.map(r=>ligneNum(...r)).join("")}</div>`).join("")}
@@ -717,26 +734,31 @@ function secRegles(){const M_=MD.m,tot=M_.tri.N+M_.tri.V+M_.tri.CAP;
       <b>Natation</b><ol><li>Allures saisies (endurance, à fond sur 400 m)</li><li>Sinon la CSS : endurance = CSS × ${MD.m.cssEF} %</li></ol>
       <b>Toujours</b><ol><li>Rythme d'objectif saisi : remplace le calcul automatique</li><li>FC seuil (sinon FC max) : bpm de chaque zone</li></ol></div>
     ${ligneNum("m.vma5k","5 km depuis la VMA","% VMA","")}${ligneNum("m.vmaEF","Endurance depuis la VMA","% VMA","")}${ligneNum("m.c10","5 km depuis l'allure 10 km","%","Allure 5 km = allure 10 km × ce %")}${ligneNum("m.cssEF","Endurance natation depuis la CSS","%","")}</div>
-  <div class="card"><h2>Zones I1 à I7</h2><span class="hint">Chaque séance indique sa zone, l'allure et la FC. Modifie les % : FC seuil (si connue), sinon FC max.</span>
-    ${Object.entries(ZDESC).map(([z,d])=>`<div class="md-zr"><div><b>${z} | ${d[0]}</b><small>Course : ${d[1]} | Vélo : ${d[2]} | Natation : ${d[3]}</small></div>${z==="I7"?`<span class="hint">à fond, pas de FC</span>`:`<div class="md-zi"><label>% FC seuil<span class="md-in"><input type="number" data-md="m.zones.${z}.fc.0" data-num value="${MD.m.zones[z].fc[0]}">–<input type="number" data-md="m.zones.${z}.fc.1" data-num value="${MD.m.zones[z].fc[1]}"></span></label><label>% FC max<span class="md-in"><input type="number" data-md="m.zones.${z}.fcm.0" data-num value="${MD.m.zones[z].fcm[0]}">–<input type="number" data-md="m.zones.${z}.fcm.1" data-num value="${MD.m.zones[z].fcm[1]}"></span></label></div>`}</div>`).join("")}</div>`}
-const KT=[["fond","Fond"],["spe","Spécifique"],["both","Les deux"]];
+  <div class="card"><h2>Zones I1 à I7</h2><span class="hint">Chaque séance indique sa zone, l'allure et la FC. Terme courant : le mot affiché aux athlètes. FC : % de la FC seuil (si connue), sinon de la FC max.</span>
+    ${Object.keys(MD.m.zones).map(z=>{const p="m.zones."+z,Z=MD.m.zones[z],pc=(k,l)=>`<label>${l}<span class="md-in"><input type="number" data-md="${p}.${k}.0" data-num value="${Z[k][0]}">–<input type="number" data-md="${p}.${k}.1" data-num value="${Z[k][1]}"></span></label>`;
+      return`<div class="md-zr"><div class="md-zh"><b>${z}</b><label>Nom${ligneTxt(p+".nom")}</label><label>Terme courant${ligneTxt(p+".mot")}</label></div>
+      <div class="md-zd"><label>Course${ligneTxt(p+".c")}</label><label>Vélo${ligneTxt(p+".v")}</label><label>Natation${ligneTxt(p+".n")}</label></div>
+      <div class="md-zi">${pc("fc","% FC seuil")}${pc("fcm","% FC max")}</div></div>`}).join("")}</div>`}
+const KT=[["fond","Fond"],["spe","Spécifique"],["both","Fond/Spécifique"]];
 function secSeances(){const T=MD.types;
   const carte=(t,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
     <div class="md-type-g"><select data-md="types.${i}.s">${SPT.map(([k,l])=>`<option value="${k}"${t.s===k?" selected":""}>${l}</option>`).join("")}</select>
       ${t.st?`<span class="md-in">${totType(t)} min</span>`:`<label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d??45}">min</label>`}
       <label class="md-ck"><input type="checkbox" data-md="types.${i}.cle" data-bool${t.cle?" checked":""}> clé</label></div>
-    <div class="en-chips">${KT.map(([k,l])=>`<button type="button" data-md-k2="${i}:${k}" aria-pressed="${(t.k||"fond")===k}">${l}</button>`).join("")}<span class="md-sep"></span>${[["1","Avec exercices"],["0","Sans exercices"]].map(([v,l])=>`<button type="button" data-md-st="${i}:${v}" aria-pressed="${!!t.st===(v==="1")}">${l}</button>`).join("")}</div>
-    ${t.st?`<div class="md-st"><label>Échauffement<span class="md-in"><input type="number" data-md="types.${i}.ech" data-num value="${t.ech??15}">min</span></label>
-      <label>Répétitions<span class="md-in"><input type="number" data-md="types.${i}.n" data-num value="${t.n??1}">× <small>(1 = continu)</small></span></label>
-      <label>Durée de l'effort<span class="md-in"><input type="number" data-md="types.${i}.w" data-num value="${t.w??20}">min</span></label>
-      <label>Intensité<select data-md="types.${i}.i">${INT.map(([k])=>`<option value="${k}"${(t.i||"EF")===k?" selected":""}>${ZI[k]} | ${esc(lex(k))}</option>`).join("")}</select></label>
-      <label>Récup entre<span class="md-in"><input type="number" data-md="types.${i}.r" data-num value="${t.r??2}">min</span></label>
-      <label>Retour au calme<span class="md-in"><input type="number" data-md="types.${i}.rac" data-num value="${t.rac??10}">min</span></label></div>`:ligneTxt(`types.${i}.c`,"Contenu : EF, continu souple, 5×300…")}
-    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small><small class="en-cible" data-md-cib="types.${i}">${esc(cible(ALEX,null,txtType(t)))}</small></div>`;
+    <div class="en-chips">${KT.map(([k,l])=>`<button type="button" data-md-k2="${i}:${k}" aria-pressed="${(t.k||"fond")===k}">${l}</button>`).join("")}</div>
+    <div class="en-chips">${[["1","Avec exercices"],["0","Sans exercices"]].map(([v,l])=>`<button type="button" data-md-st="${i}:${v}" aria-pressed="${!!t.st===(v==="1")}">${l}</button>`).join("")}</div>
+    ${t.st?`<div class="md-bls">${(t.bl||[]).map((b,j)=>{const p=`types.${i}.bl.${j}`;return`<div class="md-bl md-bl-${b.b}"><div class="md-bl-h"><select data-md="${p}.b" data-md-re>${BK.map(([k,l])=>`<option value="${k}"${b.b===k?" selected":""}>${l}</option>`).join("")}</select>
+        <span class="md-bl-o">${j?`<button type="button" class="en-x" data-md-up="${i}:${j}" aria-label="Monter">↑</button>`:""}${suppr(p)}</span></div>
+      <div class="md-bl-g">${b.b==="exo"?`<label>Répétitions<span class="md-in"><input type="number" data-md="${p}.n" data-num value="${b.n??1}">×</span></label>`:""}
+        <label>Temps<span class="md-in"><input type="number" data-md="${p}.d" data-num value="${b.d??10}">min</span></label>
+        <label>Intensité<select data-md="${p}.i">${optI(b.i,MD)}</select></label>
+        ${b.b==="exo"?`<label>Récup entre<span class="md-in"><input type="number" data-md="${p}.r" data-num value="${b.r??2}">min</span></label>`:""}</div></div>`}).join("")}
+      <button type="button" class="btn sec small" data-md-addbl="${i}">+ Bloc</button></div>`:ligneTxt(`types.${i}.c`,"Contenu : EF, continu souple, 5×300…")}
+    <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small><small class="en-cible" data-md-cib="types.${i}">${esc(avecCfg(MD,()=>cible(ALEX,null,txtType(t))))}</small></div>`;
   const bloc=(k,titre,txt)=>{const l=T.map((t,i)=>[t,i]).filter(([t])=>(t.k||"fond")===k);return`<div class="card"><div class="en-ttl"><h2>${titre}</h2><span class="pill">${l.length}</span></div><span class="hint">${txt}</span>${l.map(([t,i])=>carte(t,i)).join("")}<button type="button" class="btn sec" data-md-add="types" data-md-k="${k}">+ Séance</button></div>`};
   return bloc("spe","Séances spécifiques","Le plan en place une par semaine et par sport : intensités vite ou tempo en Fond, seuil en Fond + rythme, rythme d'objectif ensuite. Échauffement et retour au calme s'ajustent au temps de la séance.")
     +bloc("fond","Séances de fond","Le plan les utilise les autres jours (sauf les séances clés, réservées au calendrier). Sans séance de fond pour un sport : « facile ».")
-    +bloc("both","Les deux","Utilisables en séance spécifique et en séance de fond.")
+    +bloc("both","Fond/Spécifique","Utilisables en séance spécifique et en séance de fond.")
     +`<div class="card"><h2>Semaine de l'objectif</h2><span class="hint">Les 3 dernières séances avant le jour J, par sport.</span>
     ${[["run","Course à pied"],["bike","Vélo"],["tri","Triathlon"]].map(([k,l])=>`<b class="md-sp">${l}</b>${["J-3","J-2","J-1"].map((j,n)=>`<label class="md-q"><span>${j}</span>${ligneTxt(`fin.${k}.${n}`)}<small data-md-prev="fin.${k}.${n}">${esc(avecCfg(MD,()=>clair(MD.fin[k]?.[n]||"")))}</small></label>`).join("")}`).join("")}</div>`}
 function secInd(){return`<div class="card"><h2>Indicateurs des athlètes</h2><span class="hint">Repères chroniques ou spécifiques. Fiche de l'athlète › Paramétrage › Repères, et son onglet Entraînement (bouton ? = le test). VMA, FC seuil, FC max, CSS et rythme d'objectif servent au calcul des allures et FC des séances.</span>
@@ -758,10 +780,10 @@ function barreH(){return mdSale()?`<span><b>Modifications non enregistrées</b><
   :`<span><b>Modèle enregistré</b><small>Il s'applique à chaque plan généré (fiche › Enregistrer).</small></span>`}
 // Met à jour la barre, l'exemple et les aperçus sans redessiner les champs (le curseur reste en place)
 function mdMaj(){const b=$("#md-bar");if(b){b.className="md-bar"+(mdSale()?" sale":"");b.innerHTML=barreH()}const x=$("#md-ex");if(x)x.innerHTML=exempleH();
-  document.querySelectorAll("[data-md-cib]").forEach(el=>{el.textContent=cible(ALEX,null,txtType(getP(MD,el.dataset.mdCib)))});
+  document.querySelectorAll("[data-md-cib]").forEach(el=>{el.textContent=avecCfg(MD,()=>cible(ALEX,null,txtType(getP(MD,el.dataset.mdCib))))});
   document.querySelectorAll("[data-md-prev]").forEach(el=>{const p=el.dataset.mdPrev;el.textContent=avecCfg(MD,()=>/^types\.\d+$/.test(p)?clair(txtType(getP(MD,p))):clair(getP(MD,p)||""))});
   const t=document.querySelector('[data-en-top="modele"]');if(t)t.textContent="Mon modèle"+(mdSale()?" •":"")}
-const NEUF={types:k=>k==="fond"?{nom:"Nouvelle séance de fond",s:"CAP",k:"fond",st:false,d:45,c:"EF",cle:false}:{nom:"Nouvelle séance",s:"CAP",k:k||"spe",st:true,ech:15,n:3,w:8,i:"seuil",r:2,rac:10,cle:false},ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["nouveau mot","nouveau mot",""],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
+const NEUF={types:k=>k==="fond"?{nom:"Nouvelle séance de fond",s:"CAP",k:"fond",st:false,d:45,c:"EF",cle:false}:{nom:"Nouvelle séance",s:"CAP",k:k||"spe",st:true,bl:BL(3,8,"seuil",2),cle:false},ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["nouveau mot","nouveau mot",""],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;
   if(/^glo\.\d+\.1$/.test(t.dataset.md||"")){const i=+t.dataset.md.split(".")[1];if(!GLO0.some(x=>x[0]===MD.glo[i][0]))MD.glo[i][0]=t.value}
   if(t.dataset.md!==undefined){let v=t.dataset.bool!==undefined?t.checked:t.dataset.num!==undefined?(t.value===""?null:+t.value):t.value;if(v===null)return;setP(MD,t.dataset.md,v);t.closest(".md-row")?.classList.toggle("md-mod",v!==getP(CFG,t.dataset.md));return mdMaj()}
@@ -772,8 +794,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.mdSec){MDX.sec=d.mdSec;return re()}
   if(d.mdxObj){MDX.obj=d.mdxObj;MDX.wk=null;return mdMaj()}if(d.mdxNiv){MDX.niv=d.mdxNiv;return mdMaj()}if(d.mdxWk!==undefined){MDX.wk=+d.mdxWk;return mdMaj()}
   if(d.mdxJ!==undefined){const v=+d.mdxJ;if(MDX.j.includes(v)){if(MDX.j.length<=3)return toast("3 jours minimum");MDX.j=MDX.j.filter(x=>x!==v)}else MDX.j=[...MDX.j,v].sort();return mdMaj()}
+  if(d.mdAddbl){const ty=MD.types[+d.mdAddbl];(ty.bl??=[]);const r=ty.bl.findLastIndex(b=>b.b==="rac");ty.bl.splice(r<0?ty.bl.length:r,0,{b:"exo",n:1,d:5,i:"tempo",r:2});return re()}
+  if(d.mdUp){const[i,j]=d.mdUp.split(":").map(Number),l=MD.types[i].bl;[l[j-1],l[j]]=[l[j],l[j-1]];return re()}
   if(d.mdK2){const[i,k]=d.mdK2.split(":");MD.types[+i].k=k;return re()}
-  if(d.mdSt){const[i,v]=d.mdSt.split(":");MD.types[+i].st=v==="1";if(!MD.types[+i].st&&!MD.types[+i].c)MD.types[+i].c="EF";return re()}
+  if(d.mdSt){const[i,v]=d.mdSt.split(":");const ty=MD.types[+i];ty.st=v==="1";if(!ty.st&&!ty.c)ty.c="EF";if(ty.st&&!ty.bl?.length)ty.bl=BL(1,+ty.d>30?+ty.d-25:10,"EF",2);return re()}
   if(d.mdAdd){(MD[d.mdAdd]??=[]).push(NEUF[d.mdAdd](d.mdK));re();const l=document.querySelectorAll(`[data-md^="${d.mdAdd}.${MD[d.mdAdd].length-1}"]`)[0];l?.focus();l?.select?.();return}
   if(d.mdDel){const p=d.mdDel.split("."),i=+p.pop(),arr=getP(MD,p.join("."));if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Sûr ?";return}arr.splice(i,1);return re()}
   if(d.mdIc!==undefined){const h=MD.habits[+d.mdIc],k=Object.keys(HIC);h.ic=k[(k.indexOf(h.ic)+1)%k.length];return re()}
