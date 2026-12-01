@@ -1,33 +1,33 @@
 // =====================================================================
 // L'Équipage Cycliste de Marsilly — code de l'app (un seul fichier)
 // Sections, dans l'ordre (Ctrl+F « SECTION 7 » pour y aller) :
-//   SECTION  1 · CONFIGURATION ET LISTES
-//   SECTION  2 · OUTILS
-//   SECTION  3 · ENTRAÎNEMENT : COACH ET ATHLÈTES
-//   SECTION  4 · DONNÉES
-//   SECTION  5 · CONNEXION
-//   SECTION  6 · GPX ET CARTES
-//   SECTION  7 · AGENDA
-//   SECTION  8 · RÉSULTATS
-//   SECTION  9 · SONDAGES
-//   SECTION 10 · BOUTIQUE
-//   SECTION 11 · PROFIL ET BUREAU
-//   SECTION 12 · DROIT À L'IMAGE ET GUIDE
-//   SECTION 13 · PARTENAIRES
-//   SECTION 14 · RENDU GÉNÉRAL ET CLICS
-//   SECTION 15 · DÉMARRAGE
+//   SECTION  1 | CONFIGURATION ET LISTES
+//   SECTION  2 | OUTILS
+//   SECTION  3 | ENTRAÎNEMENT : COACH ET ATHLÈTES
+//   SECTION  4 | DONNÉES
+//   SECTION  5 | CONNEXION
+//   SECTION  6 | GPX ET CARTES
+//   SECTION  7 | AGENDA
+//   SECTION  8 | RÉSULTATS
+//   SECTION  9 | SONDAGES
+//   SECTION 10 | BOUTIQUE
+//   SECTION 11 | PROFIL ET BUREAU
+//   SECTION 12 | DROIT À L'IMAGE ET GUIDE
+//   SECTION 13 | PARTENAIRES
+//   SECTION 14 | RENDU GÉNÉRAL ET CLICS
+//   SECTION 15 | DÉMARRAGE
 // =====================================================================
 
 
 // #####################################################################
-// SECTION 1 · CONFIGURATION ET LISTES
+// SECTION 1 | CONFIGURATION ET LISTES
 // #####################################################################
 // =====================================================================
 // CONFIGURATION : les deux valeurs de Supabase > Project Settings > API
 // =====================================================================
 const SUPABASE_URL = "https://dmhuhkgnrxgxqxgxqxkf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H07oICbFso7EE1EIz8BgjQ_6Pgzm4xo";   // clé publique, faite pour être visible
-const VERSION = "2026-12-01e";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
+const VERSION = "2026-12-01f";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
 const CLUB = "L'Équipage Cycliste de Marsilly";
 
 const configOK = !SUPABASE_URL.includes("A_REMPLACER") && !SUPABASE_KEY.includes("A_REMPLACER");
@@ -49,7 +49,7 @@ const SIL=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r=
 
 
 // #####################################################################
-// SECTION 2 · OUTILS
+// SECTION 2 | OUTILS
 // #####################################################################
 // ================= Outils =================
 const $=s=>document.querySelector(s);
@@ -85,14 +85,14 @@ const fmtKm=k=>(+k).toLocaleString("fr-FR",{maximumFractionDigits:1});
 const fmtTri=f=>f==="XXL"?"XXL (Ironman)":f;
 const parcoursDe=eid=>S.parcours.filter(p=>p.evenement_id==eid).sort((a,b)=>a.ordre-b.ordre||a.id-b.id);
 const distP=p=>p.discipline==="triathlon"?(p.format?"Format "+fmtTri(p.format):""):(p.km||p.gpx_km)?fmtKm(p.km||p.gpx_km)+" km":"";
-const labelP=p=>[p.nom,distP(p)].filter(Boolean).join(" · ")||"Parcours";
+const labelP=p=>[p.nom,distP(p)].filter(Boolean).join(" | ")||"Parcours";
 // Distance, discipline et statut ultra d'un résultat (course > 40 km, vélo > 150 km, triathlon L / XL / XXL)
 function infosRes(eid,x){
   const e=evt(eid)||{},p=x?.parcours_id&&S.parcours.find(q=>q.id===x.parcours_id);
   const disc=p?.discipline||x?.discipline||disciplineDe(e.type),km=+(p?(p.km||p.gpx_km):x?.km)||0,format=(p?p.format:x?.format)||"";
   const fu=format.toUpperCase().replace("FORMAT","").replace(/\(.*\)/,"").trim();
   const ultra=!!x&&!x.abandon&&((disc==="course"&&km>40)||(disc==="velo"&&km>150)||(disc==="triathlon"&&(["L","XL","XXL"].includes(fu)||/IRON ?MAN|70\.3/.test(fu))));
-  const lib=p?labelP(p):[km?fmtKm(km)+" km":"",format?(disc==="triathlon"&&FORMATS_TRI.includes(format)?"Format "+fmtTri(format):format):""].filter(Boolean).join(" · ");
+  const lib=p?labelP(p):[km?fmtKm(km)+" km":"",format?(disc==="triathlon"&&FORMATS_TRI.includes(format)?"Format "+fmtTri(format):format):""].filter(Boolean).join(" | ");
   return {disc,km,format,ultra,lib};
 }
 const rangDe=x=>x?.place||(/^\s*(\d+)/.exec(x?.classement||"")?.[1]|0)||null;
@@ -137,7 +137,7 @@ async function compresser(f,max=2000,carre=false){
 
 
 // #####################################################################
-// SECTION 3 · ENTRAÎNEMENT : COACH ET ATHLÈTES
+// SECTION 3 | ENTRAÎNEMENT : COACH ET ATHLÈTES
 // #####################################################################
 // =====================================================================
 // ENTRAÎNEMENT : onglets « Coach » (entraîneur) et « Entraînement » (athlètes suivis)
@@ -284,10 +284,10 @@ const termesH=(t,cle)=>{const l=termes(t);if(cle)l.push(GLO().at(-1));return l.l
 const MOT=()=>[[/éducatifs/g,lex("éducatifs")],[/continu souple/g,`nage ${lex("souple")} sans t'arrêter`],[/allure course/g,lex("allure course")],[/\btempo\b/g,lex("tempo")],[/\bseuil\b/g,lex("seuil")],[/\bsouples\b/g,lex("souple")+"s"],[/\bsouple\b/g,lex("souple")],[/\benchaînée\b/g,lex("enchaînée")+", sans pause"],[/^Activation/,maj(lex("Activation"))],[/\bEF\b/g,lex("EF")]];
 const parts=t=>String(t||"").split(/ \+ (?=(?:N|V|HT|CAP|Renfo) )/);   // « N 40' : éducatifs + 8×100 » reste une seule partie
 const mots=t=>MOT().reduce((x,[r,n])=>x.replace(r,n),String(t||""));
-const clair=t=>mots(parts(t).map(g=>g.replace(/^N /,"Natation ").replace(/^V /,"Vélo ").replace(/^HT /,"Vélo d'intérieur ").replace(/^CAP /,"Course ")).join(" + ")).replace(/(\d+)'/g,"$1 min").replace(/ : /," · ");
+const clair=t=>mots(parts(t).map(g=>g.replace(/^N /,"Natation ").replace(/^V /,"Vélo ").replace(/^HT /,"Vélo d'intérieur ").replace(/^CAP /,"Course ")).join(" + ")).replace(/(\d+)'/g,"$1 min").replace(/ : /," | ");
 const ZL=new Proxy({},{get:(o,k)=>lex(k)});   // ZL.seuil → mot affiché (lexique)
 // Repères d'allure (colonne entrainement_athletes.allures)
-const ALL=[["v_ef","Vélo · endurance","km/h","27"],["v_max","Vélo · à fond sur 20 km","km/h","33"],["vma","Course · VMA (test 6 min)","km/h","15"],["c_ef","Course · endurance","min/km","6:00"],["c_max","Course · à fond sur 5 km","min/km","4:50"],["n_ef","Natation · endurance","min/100 m","2:20"],["n_max","Natation · à fond sur 400 m","min/100 m","1:55"]];
+const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["vma","Course | VMA (test 6 min)","km/h","15"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
 const mmss=s=>{const m=String(s??"").trim().match(/^(\d+)(?:\s*[:'h,.]\s*(\d{1,2}))?/);return m?+m[1]*60+(+(m[2]||0)):null};
 const fmss=x=>{const r=Math.round(x);return`${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`};
 const TRI={S:[.75,20,5],M:[1.5,40,10],L:[1.9,90,21.1],XL:[3.8,180,42.2]};
@@ -317,8 +317,8 @@ function detailH(s,id){const a=athOf(id),G=mainG(goalsOf(id)),Z=zones(a?.allures
       L.push(`${nm} ${fmn(d)} : ${wu} min faciles pour te chauffer${al("EF")}, puis <b>${n} × ${w} min ${x==="vite"?"vite":"au "+ZL[x]}</b>${al(x)} avec ${r} min faciles entre chaque, ${Math.max(0,d-wu-blk)} min faciles pour finir.`);return}
     const x=/souple/.test(rest)?"souple":/enchaînée/.test(rest)?"EF":/allure course/.test(rest)?"allure course":"EF";L.push(`${nm} ${fmn(d)} ${x==="allure course"?"au rythme de course":"à rythme "+ZL[x]}${al(x)}${/enchaînée/.test(rest)?", juste après le vélo, sans pause":""}.`)});
   const lv=s.effort>=8?"maximal":s.effort>=7?"dur":s.effort>=5?"soutenu":"facile";
-  return`<span class="sect">${fdl(pd(s.date))}${momentDe(id,s)?" · "+momentDe(id,s):""} · ${disc(t)}${s.cle?" · séance clé":""}</span><h2 style="text-transform:none">${esc(clair(t))}</h2>
-  <span class="hint">${fmn(s.duree||0)} · effort visé ${s.effort}/10 (${lv})${km>=1?` · environ ${dec(km,0)} km`:""}</span>
+  return`<span class="sect">${fdl(pd(s.date))}${momentDe(id,s)?" | "+momentDe(id,s):""} | ${disc(t)}${s.cle?" | séance clé":""}</span><h2 style="text-transform:none">${esc(clair(t))}</h2>
+  <span class="hint">${fmn(s.duree||0)} | effort visé ${s.effort}/10 (${lv})${km>=1?` | environ ${dec(km,0)} km`:""}</span>
   ${L.map((x,i)=>`<div class="en-step"><i>${i+1}</i><span>${x}</span></div>`).join("")}${!Object.keys(Z).length?`<span class="hint">Allures pas encore renseignées par ton coach.</span>`:""}${termesH(t,s.cle)}`}
 const info=k=>ouvrirPanel(`<div style="display:grid;gap:12px"><p style="margin:0;line-height:1.45">${CFG.info?.[k]?esc(CFG.info[k]).replace(/\n/g,"<br>"):INFO[k]}</p><button class="btn pri" data-close>OK</button></div>`);
 const glo=k=>{const g=GLO().find(x=>x[1]===k);if(g)ouvrirPanel(`<div style="display:grid;gap:12px"><h2>${esc(g[1])}</h2><p style="margin:0">${esc(g[2])}</p><button class="btn pri" data-close>OK</button></div>`)};
@@ -334,7 +334,7 @@ const dur=s=>String(s).split("+").reduce((a,g)=>{const m=g.match(/(?<![×\d])(\d
 const effort=s=>/OBJECTIF/.test(s)?8:/seuil|test \d|vite/.test(s)?7:/tempo|allure/.test(s)?5:3;
 const disc=s=>/^N /.test(s)?"Natation":/^CAP/.test(s)?"Course":/^Renfo/.test(s)?"Renfo":/^OBJECTIF/.test(s)?"Objectif":"Vélo";
 const soften=t=>t.split(" + ").filter((g,i)=>!i||/^(N|CAP|HT|V) |^renfo/i.test(g)).map(g=>/^renfo/i.test(g)?g:(m=>m?`${m[1]} ${fm(Math.max(20,Math.round(dur(g)*(1-CFG.cut/100)/5)*5))} EF`:g)(g.match(/^(N|CAP|HT|V) /))).join(" + ");
-const RAISONS=[["fatigue","Fatigue"],["motivation","Pas motivé·e"],["temps","Pas le temps"],["douleur","Douleur"]],RLAB=Object.fromEntries(RAISONS);
+const RAISONS=[["fatigue","Fatigue"],["motivation","Pas motivé|e"],["temps","Pas le temps"],["douleur","Douleur"]],RLAB=Object.fromEntries(RAISONS);
 const RMSG={fatigue:"La séance suivante sera plus courte.",motivation:"La séance suivante sera un peu plus longue.",temps:"On ne rattrape pas. La suite ne change pas.",douleur:"Repos. Plus de 3 jours : consulte un médecin."};
 const boost=(t,plus)=>t.replace(/^(N|CAP|HT|V) (\d+h\d*|\d+')/,(m0,dsc,d0)=>`${dsc} ${fm(dur(d0)+plus)}`);
 // Séance suivante selon le ressenti du jour : douleur ou feu rouge → repos ; fatigue ou feu orange → plus courte ; manque de motivation → un peu plus longue
@@ -453,19 +453,19 @@ function plier(root){root.querySelectorAll("[data-en-fold]").forEach(c=>{const k
 document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset?.enDet){d.open?C.det.add(d.dataset.enDet):C.det.delete(d.dataset.enDet);if(d.open)requestAnimationFrame(dessiner)}},true);
 function coachListe(){const l=D.ath.filter(a=>a.coach_id===me()||S.moi?.coach);
   return l.map(a=>{const s=suiviDe(a.membre_id),G=mainG(goalsOf(a.membre_id));return`<button class="card" style="text-align:left;width:100%" data-en-ath="${a.membre_id}"><div class="en-ttl"><h2>${esc(prenomDe(a.membre_id))}</h2><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${attente(a.membre_id).length?`<span class="pill" style="background:var(--warn);color:#fff">${attente(a.membre_id).length} demande${attente(a.membre_id).length>1?"s":""}</span>`:""}<span class="pill">${a.statut==="publie"?"Publié":a.statut==="modifie"?"À republier":"Brouillon"}</span></span></div>
-    <span class="hint">${G?`${esc(G.titre)} · J-${jx(G.date)}`:"Objectif à définir"}</span><div class="en-kpi"><span><strong>${s.reg4==null?"–":s.reg4+" %"}</strong>assiduité</span><span><strong>${s.last?`<span class="en-dot" style="background:${FEU[s.last][1]}"></span>`:"–"}</strong>dernier feu</span><span><strong>${s.streak}</strong>sem. pleines</span></div></button>`}).join("")
+    <span class="hint">${G?`${esc(G.titre)} | J-${jx(G.date)}`:"Objectif à définir"}</span><div class="en-kpi"><span><strong>${s.reg4==null?"–":s.reg4+" %"}</strong>assiduité</span><span><strong>${s.last?`<span class="en-dot" style="background:${FEU[s.last][1]}"></span>`:"–"}</strong>dernier feu</span><span><strong>${s.streak}</strong>sem. pleines</span></div></button>`}).join("")
     +`<button class="btn sec" data-en-add>+ Ajouter un athlète</button>`}
 function membresAjout(){const base=S.complets?.length?S.complets:S.membres;return base.filter(m=>(m.actif??true)&&!athOf(m.id))}
 function coachFiche(){const id=C.sel,a=athOf(id),G=mainG(goalsOf(id));
-  let h=`<button class="btn sec small" style="justify-self:start" data-en-back>‹ Mes athlètes</button><div class="en-hero"><div><h2>${esc(prenomDe(id))}</h2><span class="hint">${G?esc(G.titre+" · "+gLabel(G)):""}</span></div><div class="en-j">${G?"J-"+jx(G.date):""}</div></div>
+  let h=`<button class="btn sec small" style="justify-self:start" data-en-back>‹ Mes athlètes</button><div class="en-hero"><div><h2>${esc(prenomDe(id))}</h2><span class="hint">${G?esc(G.titre+" | "+gLabel(G)):""}</span></div><div class="en-j">${G?"J-"+jx(G.date):""}</div></div>
   <button class="btn sec" data-en-voir="${id}">Voir son onglet Entraînement</button>${demandesCoach(id)}<div class="en-tabs">${[["suivi","Suivi"],["obj","Paramétrage"],["plan","Plan généré"]].map(x=>`<button data-en-sub="${x[0]}" aria-selected="${C.sub===x[0]}">${x[1]}</button>`).join("")}</div>`;
   if(C.sub==="suivi")h+=coachSuivi(id);else if(C.sub==="obj")h+=coachObj(id);else h+=coachPlan(id,a);return h}
 function coachSuivi(id){const s=suiviDe(id),D2=decision(s),cnt=f=>s.fx.filter(x=>x.f===f).length;let h="";
   if(s.wks.length){const mx=Math.max(...s.wks.map(w=>Math.max(w.pl,w.re)))||1;
     h+=`<div class="card" style="border-left:5px solid ${D2[2]}"><span class="sect">Semaine prochaine</span><h2>${D2[0]}</h2><span class="hint">${D2[1]}</span></div>
-    <div class="card"><div class="en-kpi"><span><strong>${s.reg4??"–"} %</strong>assiduité 4 sem.</span><span><strong>${s.fx.filter(x=>x.f).length}/${s.fx.length}</strong>séances</span><span><strong>${cnt("vert")+cnt("bonus")}·${cnt("orange")}·${cnt("rouge")}</strong>feux V·O·R</span></div></div>
+    <div class="card"><div class="en-kpi"><span><strong>${s.reg4??"–"} %</strong>assiduité 4 sem.</span><span><strong>${s.fx.filter(x=>x.f).length}/${s.fx.length}</strong>séances</span><span><strong>${cnt("vert")+cnt("bonus")}|${cnt("orange")}|${cnt("rouge")}</strong>feux V|O|R</span></div></div>
     <div class="card"><h2>Charge prévue / réalisée</h2>${s.wks.map(w=>`<div class="en-row"><b>S${w.w}<small style="display:block;font:500 11px var(--mono);color:var(--muted)">${fwk(addD(s.st0,(w.w-1)*7))}</small></b><div class="en-bar"><u style="width:${100*w.pl/mx}%"></u><i style="width:${100*w.re/mx}%"></i></div><span style="text-align:right">${w.ok}/${w.n}</span></div>`).join("")}<span class="hint">Clair : charge prévue (durée × effort). Rouge : réalisée. À droite : séances faites.</span></div>
-    <div class="card"><h2>Derniers ressentis</h2>${s.fx.slice(-5).reverse().map(x=>`<div><span class="hint">${fdl(pd(x.s.date))}</span><br>${esc(clair(x.s.texte))}<br><span class="en-dot" style="background:${x.f?FEU[x.f][1]:"var(--red)"}"></span>${x.f?FEU[x.f][0]+(x.p?" · en partie":""):"Manquée"}${resOf(x.s.id)?.raison?` · ${RLAB[resOf(x.s.id).raison].toLowerCase()}`:""}</div>`).join("")}</div>`}
+    <div class="card"><h2>Derniers ressentis</h2>${s.fx.slice(-5).reverse().map(x=>`<div><span class="hint">${fdl(pd(x.s.date))}</span><br>${esc(clair(x.s.texte))}<br><span class="en-dot" style="background:${x.f?FEU[x.f][1]:"var(--red)"}"></span>${x.f?FEU[x.f][0]+(x.p?" | en partie":""):"Manquée"}${resOf(x.s.id)?.raison?` | ${RLAB[resOf(x.s.id).raison].toLowerCase()}`:""}</div>`).join("")}</div>`}
   else h+=`<div class="card"><p class="hint" style="margin:0">Pas encore de ressenti.</p></div>`;
   if(sesOf(id).length)h+=`<div class="card" data-en-fold="xp"><div class="en-ttl"><h2>Évolution des points</h2><button class="en-i" data-en-info="xp">?</button></div><div class="en-fig" style="min-height:220px"><svg id="en-xp"></svg></div>
     <span class="hint"><span class="en-dot" style="background:var(--ink)"></span>réalisé <span class="en-dot" style="background:var(--red)"></span>projection 100 % <span class="en-dot" style="background:var(--warn)"></span>70 %</span></div>
@@ -475,7 +475,7 @@ function coachSuivi(id){const s=suiviDe(id),D2=decision(s),cnt=f=>s.fx.filter(x=
   return h}
 // Demandes de l'athlète (décaler, intervertir) : le coach accepte ou refuse
 const libDem=x=>{const s=D.ses.find(y=>y.id==x.seance_id),o=D.ses.find(y=>y.id==x.autre_seance_id);if(!s)return"Séance supprimée";
-  return`<b>${fdl(pd(s.date))}</b> · ${esc(clair(s.texte))}<br>${x.type==="intervertir"?`⇄ échanger avec <b>${o?fdl(pd(o.date)):"?"}</b>${o?` · ${esc(clair(o.texte))}`:""}`:`→ décaler au <b>${x.nouvelle_date?fdl(pd(x.nouvelle_date)):"?"}</b>`}${x.motif?`<br><span class="hint">« ${esc(x.motif)} »</span>`:""}`};
+  return`<b>${fdl(pd(s.date))}</b> | ${esc(clair(s.texte))}<br>${x.type==="intervertir"?`⇄ échanger avec <b>${o?fdl(pd(o.date)):"?"}</b>${o?` | ${esc(clair(o.texte))}`:""}`:`→ décaler au <b>${x.nouvelle_date?fdl(pd(x.nouvelle_date)):"?"}</b>`}${x.motif?`<br><span class="hint">« ${esc(x.motif)} »</span>`:""}`};
 function demandesCoach(id){const l=attente(id);return l.length?`<div class="card"><h2>Demandes de ${esc(prenomDe(id))}</h2>${l.map(x=>`<div class="en-dem">${libDem(x)}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc small" data-en-dok="${x.id}">Accepter</button><button class="btn sec small" data-en-dko="${x.id}">Refuser</button></div></div>`).join("")}<span class="hint">Accepter déplace la séance tout de suite, sans republier.</span></div>`:""}
 async function traiterDem(x,ok){const s=D.ses.find(y=>y.id==x.seance_id),o=D.ses.find(y=>y.id==x.autre_seance_id);
   if(ok&&s){if(x.type==="intervertir"&&o){await q(sb.from("seances").update({date:o.date,modifiee:true}).eq("id",s.id),"Séance");await q(sb.from("seances").update({date:s.date,modifiee:true}).eq("id",o.id),"Séance")}
@@ -497,7 +497,7 @@ function coachObj(id){const d=C.draft||(C.draft=draftDe(id));
   <label>Jours possibles</label>${chipsH(WK.map((x,i)=>[i,x]),v=>d.jours.includes(+v),"data-en-day")}
   <label>Jour de la sortie longue</label>${chipsH(WK.map((x,i)=>[i,x]),v=>d.jour_long===+v,"data-en-long",v=>!d.jours.includes(+v))}
   <div class="en-ttl"><span class="sect">Préférences par jour</span><button class="en-i" data-en-info="jd">?</button></div>
-  ${[...d.jours].sort((x,y)=>x-y).map(di=>{const j=d.jours_detail?.[di]||{};return`<div class="en-goal"><b>${WL[di]}${di===d.jour_long?" · sortie longue":""}</b>${chipsH([["N","Natation"],["V","Vélo"],["CAP","Course"]],v=>(j.s||[]).includes(v),`data-en-jds="${di}" data-en-v`)}${chipsH([["matin","Matin"],["midi","Midi"],["soir","Soir"]],v=>j.m===v,`data-en-jdm="${di}" data-en-v`)}</div>`}).join("")}
+  ${[...d.jours].sort((x,y)=>x-y).map(di=>{const j=d.jours_detail?.[di]||{};return`<div class="en-goal"><b>${WL[di]}${di===d.jour_long?" | sortie longue":""}</b>${chipsH([["N","Natation"],["V","Vélo"],["CAP","Course"]],v=>(j.s||[]).includes(v),`data-en-jds="${di}" data-en-v`)}${chipsH([["matin","Matin"],["midi","Midi"],["soir","Soir"]],v=>j.m===v,`data-en-jdm="${di}" data-en-v`)}</div>`}).join("")}
   <div class="en-ttl"><span class="sect">Renforcement musculaire (30 min)</span><button class="en-i" data-en-info="renfo">?</button></div>
   <div style="display:grid;gap:6px">${WK.map((x,di)=>`<div class="en-rfr"><b>${x}</b>${chipsH([["","Non"],["matin","Matin"],["midi","Midi"],["soir","Soir"]],v=>(d.jours_detail?.[di]?.r||"")===v,`data-en-jdr="${di}" data-en-v`)}</div>`).join("")}</div>
   <label>Niveau</label>${chipsH(LEVEL,v=>d.niveau===v,"data-en-lvl")}
@@ -509,7 +509,7 @@ function coachObj(id){const d=C.draft||(C.draft=draftDe(id));
   <div class="card" id="en-sum">${resume(d)}</div>
   <button class="btn acc" data-en-save>Enregistrer</button><span class="hint">Recalcule les séances à partir de demain.</span>`}
 function resume(d){const G=mainG(d.goals);if(d.jours.length<3||!G?.date||pd(G.date)<=pd(d.debut))return`<span style="color:var(--red)">3 jours minimum et une date d'objectif après le début.</span>`;
-  const w=gen(d,d.goals,d.offs),vol=w.map(x=>x.ses.reduce((a,s)=>a+s.min,0)/60);return`<span class="sect">Aperçu du plan recalculé</span><h2>${w.length} semaines · pic ${dec(Math.max(...vol))} h</h2><span class="hint">${d.goals.length} objectif${d.goals.length>1?"s":""} · ${nbSeances(d)} séances par semaine sur ${d.jours.length} jours dispo · ${w.reduce((a,x)=>a+x.ses.length,0)} séances</span>`}
+  const w=gen(d,d.goals,d.offs),vol=w.map(x=>x.ses.reduce((a,s)=>a+s.min,0)/60);return`<span class="sect">Aperçu du plan recalculé</span><h2>${w.length} semaines | pic ${dec(Math.max(...vol))} h</h2><span class="hint">${d.goals.length} objectif${d.goals.length>1?"s":""} | ${nbSeances(d)} séances par semaine sur ${d.jours.length} jours dispo | ${w.reduce((a,x)=>a+x.ses.length,0)} séances</span>`}
 function semaines(id){const a=athOf(id),st0=monday(pd(a?.debut||iso(auj()))),W={};sesOf(id).forEach(s=>{const w=Math.floor((pd(s.date)-st0)/6048e5)+1;(W[w]??={w,mon:addD(st0,(w-1)*7),phase:s.phase,ses:[]}).ses.push(s)});return Object.values(W).sort((x,y)=>x.w-y.w)}
 function coachPlan(id,a){if(!a)return`<div class="card"><p class="hint" style="margin:0">Renseigne d'abord l'onglet « Paramétrage ».</p></div>`;const W=semaines(id),TW=suiviDe(id).TW;
   const lab={publie:"Publié",modifie:"Modifié, à republier",brouillon:"Brouillon, non visible"}[a.statut]||"Brouillon";
@@ -582,7 +582,7 @@ document.addEventListener("click",async e=>{const root=e.target.closest("#coach"
   if(d.enTop){C.top=d.enTop;return re()}if(d.enInfo)return info(d.enInfo);
   if(d.enVoir){E.apercu=+d.enVoir;A.sub="today";A.phase="signal";vue="entrainement";render();scrollTo(0,0);return toast(`Aperçu : l'onglet de ${prenomDe(E.apercu)}`)}
   if(d.enAth){C.sel=+d.enAth;C.sub="suivi";C.draft=null;return re()}if("enBack" in d){C.sel=null;C.draft=null;return re()}if(d.enSub){C.sub=d.enSub;return re()}
-  if("enAdd" in d){const l=membresAjout();return ouvrirPanel(`<div style="display:grid;gap:12px"><h2>Ajouter un athlète</h2><span class="hint">Membres actifs du club.</span>${l.length?`<div class="en-chips">${l.map(m=>`<button data-en-pick="${m.id}" ${m.user_id===null?"disabled":""}>${esc(prenomDe(m.id))}${m.user_id===null?" · sans compte":""}</button>`).join("")}</div>`:`<p class="hint">Tous les membres sont déjà suivis.</p>`}<button class="btn sec" data-close>Fermer</button></div>`)}
+  if("enAdd" in d){const l=membresAjout();return ouvrirPanel(`<div style="display:grid;gap:12px"><h2>Ajouter un athlète</h2><span class="hint">Membres actifs du club.</span>${l.length?`<div class="en-chips">${l.map(m=>`<button data-en-pick="${m.id}" ${m.user_id===null?"disabled":""}>${esc(prenomDe(m.id))}${m.user_id===null?" | sans compte":""}</button>`).join("")}</div>`:`<p class="hint">Tous les membres sont déjà suivis.</p>`}<button class="btn sec" data-close>Fermer</button></div>`)}
   if(dr&&d.enSport!==undefined){const g=dr.goals[+d.enSport];g.sport=d.enV;g.distance=DEFD[d.enV];return re()}
   if(dr&&d.enDist!==undefined){dr.goals[+d.enDist].distance=d.enV;return re()}
   if(dr&&d.enMain!==undefined){dr.goals.forEach((g,i)=>g.principal=i===+d.enMain);return re()}
@@ -601,7 +601,7 @@ document.addEventListener("click",async e=>{const root=e.target.closest("#coach"
   if("enSave" in d&&dr){const G=mainG(dr.goals);if(dr.jours.length<3)return toast("3 jours minimum");if(!G?.date||pd(G.date)<=pd(dr.debut))return toast("La date de l'objectif doit être après le début");
     const t=iso(auj()),man=sesOf(C.sel).filter(s=>s.modifiee&&s.date>t).length;
     if(man&&!b.dataset.ok){b.dataset.ok=1;b.textContent=`${man} séance${man>1?"s":""} retouchée${man>1?"s":""} à la main ${man>1?"seront remplacées":"sera remplacée"} : toucher pour confirmer`;return}
-    occupe(b,true);try{await sauverAthlete(C.sel,dr);await generer(C.sel,dr);const st=athOf(C.sel)?.statut;C.sub="plan";C.draft=null;toast(st==="publie"||st==="modifie"?"Enregistré · séances recalculées à partir de demain":"Enregistré · plan en brouillon, à publier");await rel()}catch(er){occupe(b,false)}return}
+    occupe(b,true);try{await sauverAthlete(C.sel,dr);await generer(C.sel,dr);const st=athOf(C.sel)?.statut;C.sub="plan";C.draft=null;toast(st==="publie"||st==="modifie"?"Enregistré | séances recalculées à partir de demain":"Enregistré | plan en brouillon, à publier");await rel()}catch(er){occupe(b,false)}return}
   if(d.enDok||d.enDko){const x=D.dem.find(y=>y.id==(d.enDok||d.enDko));if(!x)return;occupe(b,true);try{await traiterDem(x,!!d.enDok);toast(d.enDok?"Demande acceptée, séance déplacée":"Demande refusée");await rel()}catch(er){occupe(b,false)}return}
   if("enPub" in d){occupe(b,true);try{await statut(C.sel,"publie");toast("Publié");await rel()}catch(er){occupe(b,false)}return}
   if(d.enSes)return editerSeance(C.sel,d.enSes);if(d.enAddses)return editerSeance(C.sel,null,d.enAddses);
@@ -613,7 +613,7 @@ document.addEventListener("click",async e=>{const root=e.target.closest("#coach"
   else if(d.enCitd!==undefined)CFG.citations.splice(+d.enCitd,1);else if("enCitadd" in d){(CFG.citations??=[]).push("");C.det.add("ct")}else if("enHadd" in d)CFG.habits.push({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"});else if(d.enHic!==undefined){const h=CFG.habits[+d.enHic],k=Object.keys(HIC);h.ic=k[(k.indexOf(h.ic)+1)%k.length]}else ch=0;
   if(ch){try{await sauverCfg();toast("Réglage enregistré")}catch(er){}re()}},true);
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-en-pick]");if(!b)return;e.stopPropagation();const id=+b.dataset.enPick,dr=draftDe(id);occupe(b,true);
-  try{await sauverAthlete(id,dr);fermer();C.top="ath";C.sel=id;C.sub="obj";C.draft=null;toast(`${prenomDe(id)} ajouté·e`);await rel()}catch(er){occupe(b,false)}},true);
+  try{await sauverAthlete(id,dr);fermer();C.top="ath";C.sel=id;C.sub="obj";C.draft=null;toast(`${prenomDe(id)} ajouté|e`);await rel()}catch(er){occupe(b,false)}},true);
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest("#coach"))return;const d=t.dataset,dr=C.draft;
   if(dr&&d.enG!==undefined){const g=dr.goals[+d.enG];if(d.enK==="distance"){if(+t.value>0)g.distance=String(+t.value)}else g[d.enK]=t.value}
   else if(dr&&d.enO!==undefined)dr.offs[+d.enO][d.enK]=t.value;else if(dr&&d.enD){dr[d.enD]=d.enD==="heures"?+t.value:t.value;if(d.enD==="heures"){const l=t.closest("label");if(l)l.firstChild.textContent=`Temps par semaine : ${String(dr.heures).replace(".",",")} h`}}
@@ -638,7 +638,7 @@ const DAYT=[{n:"Sortie longue le matin",sess:8.5,len:3,m:[[1,[.55,.15,.3],"Floco
   {n:"Repos",sess:null,m:[[.7,[.35,.25,.4],"Pain complet, œufs, fruit"],[.2,[0,1,0],"Un fruit si faim"],[.8,[.2,.5,.3],"Moitié légumes, protéines"],[.25,[0,.5,.5],"Yaourt"],[.6,[.15,.55,.3],"Légumes, protéines, peu de féculents"]]}];
 const MEALS=["7h","10h","12h30","16h30","19h30"],MN=["Petit-déj","Collation","Déjeuner","Goûter","Dîner"],FC=["var(--warn)","var(--ok)","var(--red)"];
 E.renderAthlete=()=>{const el=$("#entrainement");if(!el)return;const id=AID(),s=suiviDe(id),G=mainG(goalsOf(id)),{g,n}=grade(s.xp);
-  el.innerHTML=`${E.apercu!=null?`<div class="apercu-m" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Aperçu de ${esc(prenomDe(id))} · rien n'est enregistré</span><button data-en-quit type="button">Quitter l'aperçu</button></div>`:""}<div class="en-hero"><div><h2>${G?`Cap sur ${esc(G.titre)}`:"Mon entraînement"}</h2><span class="hint">${G?`${esc(gLabel(G))} · ${fds(pd(G.date))}`:""}</span></div><div class="en-j">${G?"J-"+jx(G.date):""}<small>semaine ${Math.max(1,s.TW)}</small></div></div>
+  el.innerHTML=`${E.apercu!=null?`<div class="apercu-m" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Aperçu de ${esc(prenomDe(id))} | rien n'est enregistré</span><button data-en-quit type="button">Quitter l'aperçu</button></div>`:""}<div class="en-hero"><div><h2>${G?`Cap sur ${esc(G.titre)}`:"Mon entraînement"}</h2><span class="hint">${G?`${esc(gLabel(G))} | ${fds(pd(G.date))}`:""}</span></div><div class="en-j">${G?"J-"+jx(G.date):""}<small>semaine ${Math.max(1,s.TW)}</small></div></div>
   ${echelle(s)}
   <div class="en-tabs">${[["today","Ma séance"],["plan","Mon plan"],["bilan","Mon bilan"],["fuel","Mes repas"],["jeu","Le jeu"]].map(x=>`<button data-en-a="${x[0]}" aria-selected="${A.sub===x[0]}">${x[1]}</button>`).join("")}</div>`
   +(({today:aToday,plan:aPlan,bilan:aBilan,fuel:aFuel,jeu:aJeu})[A.sub]||aToday)(id,s);dessiner()};
@@ -646,12 +646,12 @@ E.renderAthlete=()=>{const el=$("#entrainement");if(!el)return;const id=AID(),s=
 function echelle(s){const G=[...CFG.grades].sort((a,b)=>a[1]-b[1]),{g,n}=grade(s.xp),k=G.indexOf(g),f=n?(s.xp-g[1])/(n[1]-g[1]):1;
   return`<div class="en-lad" style="--n:${G.length}"><div class="en-form">Assiduité + sommeil + nutrition <b>= performance et progrès</b></div><div class="en-lad-b">${G.map((x,i)=>`<span><i style="width:${i<k?100:i===k?Math.round(100*f):0}%"></i></span>`).join("")}</div>
   <div class="en-lad-l">${G.map((x,i)=>`<span class="${i<k?"on":i===k?"cur":""}">${esc(x[0])}<small>${x[1]} pts</small></span>`).join("")}</div>
-  <span class="hint"><b style="color:var(--ink)">${s.xp} pts</b>${n?` · ${n[1]-s.xp} pts avant ${esc(n[0])}`:" · grade maximum"} · série de ${s.streak} semaine${s.streak>1?"s":""} pleine${s.streak>1?"s":""}</span></div>`}
+  <span class="hint"><b style="color:var(--ink)">${s.xp} pts</b>${n?` | ${n[1]-s.xp} pts avant ${esc(n[0])}`:" | grade maximum"} | série de ${s.streak} semaine${s.streak>1?"s":""} pleine${s.streak>1?"s":""}</span></div>`}
 function jourSeances(id){const t=iso(auj()),l=sesOf(id),td=l.filter(s=>s.date===t).sort((p,q)=>/^Renfo/.test(p.texte)-/^Renfo/.test(q.texte)),nx=l.find(s=>s.date>t);return{td,nx,se:td[A.si]||td[0]}}
 function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[...s.fx].reverse().find(x=>x.f)?.f,cit=citationDuJour();
-  let h=cit?`<div class="en-cit"><span>Citation du jour</span><p>${esc(cit)}</p></div>`:"";h+=`<div class="card">`;if(td.length>1)h+=`<div class="en-tabs">${td.map((x,i)=>`<button data-en-si="${i}" aria-selected="${x===se}">${esc(disc(x.texte))}${momentDe(id,x)?" · "+momentDe(id,x):""}</button>`).join("")}</div>`;if(!se)h+=`<span class="sect">${fdl(auj())}</span><h2>Repos</h2><span class="hint">Récupère bien.</span>`;
-  else{h+=`<span class="sect">${fdl(auj())}${momentDe(id,se)?" · "+momentDe(id,se):""} · ${disc(se.texte)} · effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2><button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
-    if(r)h+=`<div class="en-res" style="border-color:${r.faite?FEU[r.feu][1]:"var(--muted)"}"><b>${r.faite?FEU[r.feu][0]+(r.duree_reelle!=null&&r.duree_reelle<se.duree?` · fait ${fm(r.duree_reelle)} sur ${fm(se.duree)}`:"")+(r.km?` · ${String(r.km).replace(".",",")} km`:""):"Pas faite"}</b> · ${r.raison?`Raison : ${RLAB[r.raison].toLowerCase()}. `:""}${r.faite&&["rouge","orange"].includes(r.feu)?FEU[r.feu][2]:r.raison?RMSG[r.raison]:r.faite?FEU[r.feu][2]:"On ne rattrape pas."}</div><button class="btn sec small" style="justify-self:start" data-en-redo>Modifier mon ressenti</button>`;
+  let h=cit?`<div class="en-cit"><span>Citation du jour</span><p>${esc(cit)}</p></div>`:"";h+=`<div class="card">`;if(td.length>1)h+=`<div class="en-tabs">${td.map((x,i)=>`<button data-en-si="${i}" aria-selected="${x===se}">${esc(disc(x.texte))}${momentDe(id,x)?" | "+momentDe(id,x):""}</button>`).join("")}</div>`;if(!se)h+=`<span class="sect">${fdl(auj())}</span><h2>Repos</h2><span class="hint">Récupère bien.</span>`;
+  else{h+=`<span class="sect">${fdl(auj())}${momentDe(id,se)?" | "+momentDe(id,se):""} | ${disc(se.texte)} | effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2><button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
+    if(r)h+=`<div class="en-res" style="border-color:${r.faite?FEU[r.feu][1]:"var(--muted)"}"><b>${r.faite?FEU[r.feu][0]+(r.duree_reelle!=null&&r.duree_reelle<se.duree?` | fait ${fm(r.duree_reelle)} sur ${fm(se.duree)}`:"")+(r.km?` | ${String(r.km).replace(".",",")} km`:""):"Pas faite"}</b> | ${r.raison?`Raison : ${RLAB[r.raison].toLowerCase()}. `:""}${r.faite&&["rouge","orange"].includes(r.feu)?FEU[r.feu][2]:r.raison?RMSG[r.raison]:r.faite?FEU[r.feu][2]:"On ne rattrape pas."}</div><button class="btn sec small" style="justify-self:start" data-en-redo>Modifier mon ressenti</button>`;
     else if(A.phase==="action")h+=`${A.mode==="partiel"?`<label>Durée faite (min) sur ${se.duree}<input type="number" min="5" step="5" max="${se.duree}" value="${A.dmin}" data-en-dmin></label><label>Pourquoi moins que prévu ?</label>${chipsH(RAISONS,v=>A.raison===v,"data-en-rs")}`:""}<label>Distance (km, facultatif)<input type="number" min="0" step="0.1" inputmode="decimal" value="${A.km}" data-en-km></label><label>Effort ressenti : ${A.rpe}/10<input type="range" min="1" max="10" value="${A.rpe}" data-en-rpe></label>
       <label>Fatigue générale</label>${chipsH([[1,"1 fraîche"],[2,"2"],[3,"3"],[4,"4"],[5,"5 vidée"]],v=>A.c.fatigue==v,"data-en-fat")}
       <label>Sommeil de la nuit précédente</label>${chipsH([["bon","Bon"],["moyen","Moyen"],["mauvais","Mauvais"]],v=>A.c.sommeil===v,"data-en-sl")}
@@ -659,7 +659,7 @@ function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[
     else if(A.phase==="skip")h+=`<label>Pourquoi pas faite ?</label>${chipsH(RAISONS,v=>A.raison===v,"data-en-rs")}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-en-skipok>Valider</button><button class="btn sec" data-en-cancel>Annuler</button></div>`;
     else h+=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" data-en-done>Faite</button><button class="btn sec" data-en-part>En partie</button><button class="btn sec" data-en-skip>Pas faite</button></div>`}
   h+=`</div>${aReflexes(id)}<div class="card"><div class="en-ttl"><h2>Ma boucle</h2><button class="en-i" data-en-info="loop">?</button></div><div class="en-fig" style="min-height:270px"><svg id="en-loop"></svg></div></div>`;
-  if(nx){const{t,pq}=adaptSuite(nx,r,se);h+=`<div class="card"><span class="sect">Prochaine séance · ${fdl(pd(nx.date))}${t!==nx.texte?" · adaptée":""}</span><b>${esc(clair(t))}</b>${t!==nx.texte?`<span class="hint">Prévu : ${esc(clair(nx.texte))} · ${esc(pq)}</span>`:""}<button class="btn sec small" style="justify-self:start" data-en-sd="${nx.id}">Détails ou empêchement</button></div>`}
+  if(nx){const{t,pq}=adaptSuite(nx,r,se);h+=`<div class="card"><span class="sect">Prochaine séance | ${fdl(pd(nx.date))}${t!==nx.texte?" | adaptée":""}</span><b>${esc(clair(t))}</b>${t!==nx.texte?`<span class="hint">Prévu : ${esc(clair(nx.texte))} | ${esc(pq)}</span>`:""}<button class="btn sec small" style="justify-self:start" data-en-sd="${nx.id}">Détails ou empêchement</button></div>`}
   return h}
 function aPlan(id){const W=semaines(id),TW=suiviDe(id).TW,t=iso(auj()),dm=demOf(id).slice(0,4);if(!W.length)return`<div class="card"><p class="hint" style="margin:0">Ton coach n'a pas encore publié ton plan.</p></div>`;
   return`<div class="card"><div class="en-ttl"><h2>Mes semaines</h2><button class="en-i" data-en-info="aplan">?</button></div><div class="en-fig" style="min-height:200px"><svg id="en-avol"></svg></div>
@@ -669,8 +669,8 @@ function aPlan(id){const W=semaines(id),TW=suiviDe(id).TW,t=iso(auj()),dm=demOf(
   ${W.map(w=>`<details class="en-wk" ${w.w===Math.max(1,TW)?"open":""}><summary><b>S${w.w}</b><span><span class="hint" style="color:var(--ink);font-weight:600">${fwk(w.mon)}</span><br><span class="pill">${esc(phn(w.phase))}</span></span><span>${w.ses.some(s=>/OBJECTIF/.test(s.texte))?`<b style="color:var(--red);font-size:14px">objectif</b>`:dec(w.ses.reduce((x,s)=>x+(s.duree||0),0)/60)+" h"}</span></summary>
     ${w.ses.map(s=>{const r=resOf(s.id),p=attente(id).some(x=>x.seance_id==s.id||x.autre_seance_id==s.id);return`<button class="en-ses ${s.cle?"cle":""}" data-en-sd="${s.id}"><span>${WK[(pd(s.date).getDay()+6)%7]}${momentDe(id,s)?`<br>${momentDe(id,s)}`:""}</span><span>${esc(clair(s.texte))}${r?` <span class="en-dot" style="background:${r.faite?FEU[r.feu]?.[1]:"var(--red)"}"></span>`:""}${p?`<small>demande en attente</small>`:s.date===t?`<small>aujourd'hui</small>`:""}</span></button>`}).join("")}</details>`).join("")}`}
 function aBilan(id,s){const D2=decision(s),faites=s.fx.filter(x=>x.f).length,h=s.wks.reduce((a,w)=>a+w.hr,0),km=s.wks.reduce((a,w)=>a+w.km,0),B=badges(id),G=[...CFG.grades].sort((a,b)=>a[1]-b[1]);
-  return`<div class="card"><h2>Mon bilan</h2><div class="en-kpi"><span><strong>${faites}/${s.fx.length}</strong>séances faites</span><span><strong>${dec(h)} h</strong>${km?`· ${dec(km,0)} km`:"d'effort"}</span><span><strong>${s.reg4??"–"}${s.reg4==null?"":" %"}</strong>assiduité 4 sem.</span></div>
-    ${s.wks.length?`<div class="en-note" style="border-color:${D2[2]}"><b>Semaine prochaine : ${D2[0].toLowerCase()}</b> (${D2[1]}).</div>`:""}<span class="hint">${B.filter(x=>x.ok).length} badge${B.filter(x=>x.ok).length>1?"s":""} sur ${B.length} · ${s.xp} points</span></div>
+  return`<div class="card"><h2>Mon bilan</h2><div class="en-kpi"><span><strong>${faites}/${s.fx.length}</strong>séances faites</span><span><strong>${dec(h)} h</strong>${km?`| ${dec(km,0)} km`:"d'effort"}</span><span><strong>${s.reg4??"–"}${s.reg4==null?"":" %"}</strong>assiduité 4 sem.</span></div>
+    ${s.wks.length?`<div class="en-note" style="border-color:${D2[2]}"><b>Semaine prochaine : ${D2[0].toLowerCase()}</b> (${D2[1]}).</div>`:""}<span class="hint">${B.filter(x=>x.ok).length} badge${B.filter(x=>x.ok).length>1?"s":""} sur ${B.length} | ${s.xp} points</span></div>
   <div class="card"><div class="en-fig" style="min-height:340px"><svg id="en-track"></svg></div><span class="hint">Un point par semaine. Rouge : cette semaine.</span></div>
   <div class="card"><div class="en-ttl"><h2>Mon volume</h2>${chipsH([["h","Heures"],["km","Km"]],v=>A.unit===v,"data-en-unit")}</div><div class="en-fig" style="min-height:200px"><svg id="en-mvol"></svg></div><span class="hint" id="en-mvol-l"></span></div>
   <div class="card"><h2>Mes badges</h2>${medals(B)}</div>
@@ -709,7 +709,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#entrainement"
   if("enSkipok" in d&&se){try{await ressenti(id,se,false);A.phase="envie";moveTok(Math.PI)}catch(er){}return re()}
   if("enRedo" in d&&se){A.phase="action";D.res=D.res.filter(r=>r.seance_id!==se.id);return re()}
   if(d.enFat){A.c.fatigue=+d.enFat;return re()}if(d.enSl){A.c.sommeil=d.enSl;return re()}if(d.enPain){A.c.douleur=d.enPain==="1";return re()}
-  if("enSend" in d&&se){occupe(b,true);try{const r=await ressenti(id,se,true);A.phase="reward";moveTok(Math.PI/2);toast(`${FEU[r.feu][0]} · +${xpOf(se,r.duree_reelle??se.duree)} pts`);setTimeout(()=>{A.phase="envie";moveTok(Math.PI)},1200)}catch(er){occupe(b,false)}return re()}
+  if("enSend" in d&&se){occupe(b,true);try{const r=await ressenti(id,se,true);A.phase="reward";moveTok(Math.PI/2);toast(`${FEU[r.feu][0]} | +${xpOf(se,r.duree_reelle??se.duree)} pts`);setTimeout(()=>{A.phase="envie";moveTok(Math.PI)},1200)}catch(er){occupe(b,false)}return re()}
   if(d.enUnit){A.unit=d.enUnit;return re()}if(d.enDt){A.dt=+d.enDt;return re()}if(d.enSd)return ouvrirSeance(id,+d.enSd);
   if(d.enHab!==undefined){const k=d.enHab,j=iso(auj()),ex=D.ref.find(r=>r.membre_id===id&&r.ref===k&&r.jour===j);
     try{if(ex){await q(sb.from("reflexes_jours").delete().eq("membre_id",id).eq("jour",j).eq("ref",k),"Réflexe");D.ref=D.ref.filter(r=>r!==ex)}else{const r={membre_id:id,jour:j,ref:k};await q(sb.from("reflexes_jours").upsert(r),"Réflexe");D.ref.push(r)}}catch(er){}return re()}},true);
@@ -721,7 +721,7 @@ function ouvrirSeance(id,sid){const s=D.ses.find(x=>x.id==sid);if(!s)return;cons
   const draw=()=>ouvrirPanel(`<div style="display:grid;gap:12px" id="en-sdp">${detailH(s,id)}
     ${libre?`<span class="sect">Un empêchement ?</span>${chipsH([["decaler","Décaler à un autre jour"],["intervertir","Échanger avec une autre séance"]],v=>f.type===v,"data-en-dt2")}
       ${f.type==="decaler"?`<label>Nouveau jour</label>${chipsH([...Array(14)].map((_,i)=>addD(lun,i)).filter(d=>iso(d)>=t&&iso(d)!==s.date).map(d=>[iso(d),`${WK[(d.getDay()+6)%7]} ${d.getDate()}`]),v=>f.date===v,"data-en-dd")}`:""}
-      ${f.type==="intervertir"?(autres.length?`<label>Avec la séance du</label><div style="display:grid;gap:6px">${autres.map(x=>`<button type="button" class="btn ${f.autre===x.id?"pri":"sec"} small" style="text-align:left" data-en-da="${x.id}">${fdl(pd(x.date))} · ${esc(clair(x.texte))}</button>`).join("")}</div>`:`<span class="hint">Pas d'autre séance à venir sur ces deux semaines.</span>`):""}
+      ${f.type==="intervertir"?(autres.length?`<label>Avec la séance du</label><div style="display:grid;gap:6px">${autres.map(x=>`<button type="button" class="btn ${f.autre===x.id?"pri":"sec"} small" style="text-align:left" data-en-da="${x.id}">${fdl(pd(x.date))} | ${esc(clair(x.texte))}</button>`).join("")}</div>`:`<span class="hint">Pas d'autre séance à venir sur ces deux semaines.</span>`):""}
       ${f.type?`<label>Pourquoi ? <span class="hint">(facultatif)</span><input id="en-dm" maxlength="140" value="${esc(f.motif)}" placeholder="Réunion tardive, enfant malade…"></label><button class="btn acc" id="en-dsend">Envoyer la demande au coach</button>`:""}`
     :s.date>=t&&!/OBJECTIF/.test(s.texte)?`<span class="hint">Une demande est déjà en attente pour cette séance.</span>`:""}
     <button class="btn sec" data-close>Fermer</button></div>`);
@@ -758,7 +758,7 @@ function volPlan(sid,id,sim){const s=$("#"+sid);if(!s)return;const W=s.clientWid
 function drawXP(){const s=$("#en-xp");if(!s||C.sel==null)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const st=suiviDe(C.sel),Wk=semaines(C.sel),n=Wk.length;if(!n)return;
   const proj=k=>{let x=0;return Wk.map(w=>{if(w.w<st.TW){const ww=st.wks.find(z=>z.w===w.w);x+=w.ses.filter(z=>resOf(z.id)?.faite).reduce((a,z)=>a+xpOf(z),0)+(ww&&ww.ok>=ww.n-1?CFG.xpWeek:0)}else{const l=w.ses.filter(z=>z.duree);x+=l.reduce((a,z)=>a+xpOf(z),0)*k+(k>=(l.length-1)/Math.max(1,l.length)?CFG.xpWeek:0)+14*CFG.xpHab*k/3}return x})};
   const p1=proj(1),p7=proj(.7),G=[...CFG.grades].sort((a,b)=>a[1]-b[1]),mx=Math.max(p1.at(-1),G.at(-1)[1])*1.05,L=6,R=6,T=10,B=22,X=i=>L+(i+.5)/n*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);let h="";
-  G.forEach(g=>{if(g[1]>0)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(g[1])}" y2="${Y(g[1])}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${W-R}" y="${Y(g[1])-5}" text-anchor="end" fill="var(--muted)" font-size="13">${esc(g[0])} · ${g[1]}</text>`});
+  G.forEach(g=>{if(g[1]>0)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(g[1])}" y2="${Y(g[1])}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${W-R}" y="${Y(g[1])-5}" text-anchor="end" fill="var(--muted)" font-size="13">${esc(g[0])} | ${g[1]}</text>`});
   const real=Wk.filter(w=>w.w<st.TW).length,line=(arr,from,col,dash)=>`<polyline points="${arr.slice(from).map((v,i)=>`${X(i+from)},${Y(v)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="6 5"':""}/>`;
   const f=Math.max(0,real-1);h+=line(p7,f,"var(--warn)",1)+line(p1,f,"var(--red)",1);if(real)h+=line(p1.slice(0,real),0,"var(--ink)");
   [0,Math.floor(n/2),n-1].forEach(i=>h+=`<text x="${X(i)}" y="${H-5}" text-anchor="middle" fill="var(--muted)" font-size="13">S${Wk[i].w}</text>`);s.innerHTML=h;observer()}
@@ -799,7 +799,7 @@ function demo(){const M=window.MOCK;M.enDemo=1;const db=M.db;if(db.seances.lengt
 
 
 // #####################################################################
-// SECTION 4 · DONNÉES
+// SECTION 4 | DONNÉES
 // #####################################################################
 // ================= Données =================
 async function charger(){
@@ -861,10 +861,10 @@ async function agir(local,appel,msg){
 
 
 // #####################################################################
-// SECTION 5 · CONNEXION
+// SECTION 5 | CONNEXION
 // #####################################################################
 // ================= Connexion par code e-mail =================
-function renderLogin(){if(window.MOCK)setTimeout(()=>{const b=$('#login-in');if(b&&!b.querySelector('.demo-note'))b.insertAdjacentHTML('beforeend',`<div class="msg demo-note"><b>Aperçu</b> · données fictives, rien n'est enregistré. Adresses : <b>bbellier.perso@gmail.com</b> (bureau) ou <b>lea@exemple.fr</b> (membre). Code : <b>123456</b>.</div>`)});
+function renderLogin(){if(window.MOCK)setTimeout(()=>{const b=$('#login-in');if(b&&!b.querySelector('.demo-note'))b.insertAdjacentHTML('beforeend',`<div class="msg demo-note"><b>Aperçu</b> | données fictives, rien n'est enregistré. Adresses : <b>bbellier.perso@gmail.com</b> (bureau) ou <b>lea@exemple.fr</b> (membre). Code : <b>123456</b>.</div>`)});
   const e=L,box=$("#login-in");
   const tete=`<img class="logo-n" src="img/logo-noir.png" alt="Logo de ${CLUB}"><img class="logo-b" src="img/logo-blanc.png" alt="Logo de ${CLUB}">
     <h1>L'Équipage Cycliste<span>de Marsilly</span></h1>`;
@@ -911,7 +911,7 @@ async function deconnecter(){vueMembre=false;await sb.auth.signOut();S.moi=null;
 
 
 // #####################################################################
-// SECTION 6 · GPX ET CARTES
+// SECTION 6 | GPX ET CARTES
 // #####################################################################
 // ================= GPX =================
 function lireGPX(txt){
@@ -942,7 +942,7 @@ const FONDS={
   "Plan IGN":[WMTS("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2","image/png"),{maxNativeZoom:19,maxZoom:19,attribution:"Plan IGN © IGN-Géoplateforme"}],
   "Photos aériennes":[WMTS("ORTHOIMAGERY.ORTHOPHOTOS","image/jpeg"),{maxNativeZoom:19,maxZoom:19,attribution:"Photos © IGN-Géoplateforme"}],
   "OpenStreetMap":["https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© contributeurs OpenStreetMap"}],
-  "Relief":["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxNativeZoom:17,maxZoom:18,attribution:"© OpenStreetMap, SRTM · style © OpenTopoMap (CC-BY-SA)"}]
+  "Relief":["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxNativeZoom:17,maxZoom:18,attribution:"© OpenStreetMap, SRTM | style © OpenTopoMap (CC-BY-SA)"}]
 };
 const cartesOK=()=>!!window.L;
 let laCarte=null;
@@ -976,7 +976,7 @@ async function chercherLieux(q){
   if(r.length<3){try{const j=await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=5&lang=fr`)).json();
     for(const f of j.features||[]){const p=f.properties||{},c=f.geometry?.coordinates;if(!c)continue;
       const rue=p.street?(p.housenumber?p.housenumber+" ":"")+p.street:"";
-      aj({label:[p.name,rue].filter(Boolean).join(", ")||p.city,detail:[p.postcode,p.city!==p.name?p.city:"",p.country].filter(Boolean).join(" · "),lat:c[1],lon:c[0]})}}catch(e){ko++;console.warn("Géocodage Photon",e)}}
+      aj({label:[p.name,rue].filter(Boolean).join(", ")||p.city,detail:[p.postcode,p.city!==p.name?p.city:"",p.country].filter(Boolean).join(" | "),lat:c[1],lon:c[0]})}}catch(e){ko++;console.warn("Géocodage Photon",e)}}
   chercherLieux.erreur=!r.length&&ko>0;
   return r.slice(0,6);
 }
@@ -1007,17 +1007,18 @@ async function chargerGPX(p){
 
 
 // #####################################################################
-// SECTION 7 · AGENDA
+// SECTION 7 | AGENDA
 // #####################################################################
 // ================= Agenda =================
-function inscription(e){
-  const o=e.inscription_ouverture,f=e.inscription_fermeture;
-  if(!o&&!f)return "";
-  if(o&&jours(o)>0)return `<div class="insc soon">Inscriptions ouvrent le ${fmt(o,{day:"numeric",month:"long"})}</div>`;
-  if(f&&jours(f)<0)return `<div class="insc closed">Inscriptions closes</div>`;
-  if(f){const n=jours(f);return `<div class="insc ${n<=14?"soon":"open"}">Inscriptions ouvertes jusqu'au ${fmt(f,{day:"numeric",month:"long"})}${n<=14?` · plus que ${n} j`:""}</div>`}
-  return `<div class="insc open">Inscriptions ouvertes</div>`;
-}
+// Filtres par famille (au lieu d'un filtre par type) : Club, Vélo, Course à pied, Triathlon, Autres
+const FAM=[["club","Club"],["velo","Vélo"],["course","Course à pied"],["triathlon","Triathlon"],["autre","Autres"]];
+const famille=e=>/club/i.test(e.type||"")?"club":disciplineDe(e.type);
+const filtreOK=e=>filtre==="Tous"||famille(e)===filtre;
+// Mois repliables : le mois en cours est ouvert, les autres s'ouvrent avec le triangle rouge (MO garde les choix)
+const MO={},moisAuj=()=>J(0).slice(0,7),moisOuvert=c=>MO[c]??(c.split(":")[1]===moisAuj());
+const enteteMois=(c,titre,n)=>`<button type="button" class="mois" data-mois="${c}" aria-expanded="${moisOuvert(c)}"><span>${titre}</span><small>${n}</small><i aria-hidden="true"></i></button>`;
+function parMois(id,l,rendu){const g=[];for(const e of l){const k=e.date_debut.slice(0,7);if(!g.length||g.at(-1).k!==k)g.push({k,l:[]});g.at(-1).l.push(e)}
+  return g.map(({k,l})=>{const c=id+":"+k;return enteteMois(c,fmt(k+"-01",{month:"long",year:"numeric"}),l.length)+(moisOuvert(c)?l.map(rendu).join(""):"")}).join("")}
 const qui=e=>{const p=S.part[e.id]||{};return {oui:S.membres.filter(m=>p[m.id]===true),non:S.membres.filter(m=>p[m.id]===false),sans:S.membres.filter(m=>p[m.id]===undefined),r:p[me()]}};
 const plage=e=>!e.date_debut?"Date à définir":e.date_fin&&e.date_fin!==e.date_debut?`du ${fmt(e.date_debut,{day:"numeric",month:"short"})} au ${fmt(e.date_fin,{day:"numeric",month:"short",year:"numeric"})}`:fmt(e.date_debut,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const boutons=e=>{const q=qui(e);return `<div class="answer"><button class="y" data-rep="${e.id}:1" aria-pressed="${q.r===true}">✓ Je viens <span class="count">${q.oui.length}</span></button><button class="n" data-rep="${e.id}:0" aria-pressed="${q.r===false}">✕ Je ne viens pas <span class="count">${q.non.length}</span></button></div>`};
@@ -1026,17 +1027,17 @@ const tags=(l,c)=>l.map(m=>`<span class="tag ${c}${m.id===me()?" me":""}">${esc(
 function carte(e){
   const passe=jours(e.date_fin)<0,q=qui(e);
   const ps=parcoursDe(e.id);let pt="";
-  if(ps.length===1)pt=[distP(ps[0]),ps[0].gpx_dplus?ps[0].gpx_dplus+" m D+":""].filter(Boolean).join(" · ");
-  else if(ps.length>1){const k=ps.map(p=>+(p.km||p.gpx_km)).filter(Boolean);pt=`${ps.length} parcours`+(k.length>1&&Math.min(...k)!==Math.max(...k)?` · ${fmtKm(Math.min(...k))} à ${fmtKm(Math.max(...k))} km`:"")}
+  if(ps.length===1)pt=[distP(ps[0]),ps[0].gpx_dplus?ps[0].gpx_dplus+" m D+":""].filter(Boolean).join(" | ");
+  else if(ps.length>1){const k=ps.map(p=>+(p.km||p.gpx_km)).filter(Boolean);pt=`${ps.length} parcours`+(k.length>1&&Math.min(...k)!==Math.max(...k)?` | ${fmtKm(Math.min(...k))} à ${fmtKm(Math.max(...k))} km`:"")}
   const hs=[...new Set(ps.map(p=>p.heure_depart).filter(Boolean))].sort(),hd=hs.length?(hs.length>1?`Départs ${heure(hs[0])} – ${heure(hs[hs.length-1])}`:"Départ "+heure(hs[0])):e.heure_depart?"Départ "+heure(e.heure_depart):"";
-  const extras=[hd,pt,e.tarif,e.lien&&"Inscription en ligne"].filter(Boolean);
+  const ks=ps.map(p=>+(p.km||p.gpx_km)).filter(Boolean),dm=Math.max(0,...ps.map(p=>+p.gpx_dplus||0));   // km | D+ (plusieurs parcours : de … à … km)
+  const dp=[ks.length?(Math.min(...ks)===Math.max(...ks)?fmtKm(ks[0])+" km":`${fmtKm(Math.min(...ks))} à ${fmtKm(Math.max(...ks))} km`):"",dm?dm+" m D+":""].filter(Boolean).join(" | ");
+  const extras=passe?[`Réalisé | ${q.oui.length} participant${q.oui.length>1?"s":""}`,dp].filter(Boolean):[hd,pt,e.tarif,e.lien&&"Inscription en ligne"].filter(Boolean);
   return `<article class="card tap" data-open="${e.id}">
     <div class="top">${bib(e)}
       <div class="info"><h2>${esc(e.evenement)}</h2>
         <div class="meta">${e.type?`<span class="type">${esc(e.type)}</span>`:""}${e.lieu?`<span>${esc(e.lieu)}</span>`:""}</div>
-        ${passe?"":inscription(e)}
         ${extras.length?`<div class="extras">${extras.map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>`:""}
-        ${passe?`<span class="done">${e.realise?"RÉALISÉ · ":""}${q.oui.length} PARTICIPANT${q.oui.length>1?"S":""}</span>`:""}
       </div></div>
     ${passe?"":boutons(e)}
     <span class="more">Voir la fiche ›</span>
@@ -1044,14 +1045,15 @@ function carte(e){
 }
 function renderAgenda(){
   const up=tab==="up";
-  let l=S.evts.filter(e=>up?jours(e.date_fin)>=0:jours(e.date_fin)<0).filter(e=>filtre==="Tous"||e.type===filtre);
+  const base=S.evts.filter(e=>up?jours(e.date_fin)>=0:jours(e.date_fin)<0),adBase=up?S.aDefinir:[];
+  const fams=FAM.filter(([k])=>[...base,...adBase].some(e=>famille(e)===k));if(filtre!=="Tous"&&!fams.some(([k])=>k===filtre))filtre="Tous";
+  let l=base.filter(filtreOK);
   l.sort((a,b)=>up?a.date_debut.localeCompare(b.date_debut):b.date_debut.localeCompare(a.date_debut));
-  const types=["Tous",...new Set([...S.evts,...S.aDefinir].map(e=>e.type).filter(Boolean))];
-  $("#chips").innerHTML=types.length>2?types.map(t=>`<button data-f="${esc(t)}" aria-pressed="${t===filtre}">${esc(t)}</button>`).join(""):"";
-  let html="",mois="";
-  for(const e of l){const m=fmt(e.date_debut,{month:"long",year:"numeric"});if(m!==mois){html+=`<div class="sect">${m}</div>`;mois=m}html+=carte(e)}
-  const ad=up?S.aDefinir.filter(e=>filtre==="Tous"||e.type===filtre):[];
-  if(ad.length)html+=`<div class="sect">Date à définir</div>`+ad.map(carte).join("");
+  const nb=k=>[...base,...adBase].filter(e=>k==="Tous"||famille(e)===k).length;
+  $("#chips").innerHTML=fams.length>1?[["Tous","Tous"],...fams].map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtre}">${t} <small>${nb(k)}</small></button>`).join(""):"";
+  let html=parMois("a-"+tab,l,carte);
+  const ad=adBase.filter(filtreOK);
+  if(ad.length)html+=enteteMois("a-up:adef","Date à définir",ad.length)+(moisOuvert("a-up:adef")?ad.map(carte).join(""):"");
   $("#list").innerHTML=html||`<div class="empty"><b>${up?"Rien à l'horizon":"Pas encore d'historique"}</b>${up?(bureau()?"Ajoute le premier évènement avec le bouton « Évènement ».":"Le bureau n'a pas encore programmé d'évènement."):"Les évènements terminés apparaîtront ici."}</div>`;
   $("#t-up").setAttribute("aria-selected",up);$("#t-past").setAttribute("aria-selected",!up);
 }
@@ -1064,20 +1066,19 @@ function fiche(id){
   ouvrirPanel(`<div class="ph"><h3>${esc(e.evenement)}</h3><button class="x" data-close aria-label="Fermer">✕</button></div>
     ${aff?`<img class="poster" src="${esc(aff)}" alt="Affiche de ${esc(e.evenement)}">`:""}
     <dl class="facts">
-      <dt>Date</dt><dd>${plage(e)}${e.date_debut&&jours(e.date_debut)>0?` · J-${jours(e.date_debut)}`:""}</dd>
+      <dt>Date</dt><dd>${plage(e)}${e.date_debut&&jours(e.date_debut)>0?` | J-${jours(e.date_debut)}`:""}</dd>
       ${e.heure_depart&&!ps.some(x=>x.heure_depart)?`<dt>Départ</dt><dd>${heure(e.heure_depart)}</dd>`:""}
-      ${e.lieu?`<dt>Lieu</dt><dd>${esc(e.lieu)} · <a href="${esc(itineraire(e))}" target="_blank" rel="noopener">Itinéraire ↗</a></dd>`:""}
+      ${e.lieu?`<dt>Lieu</dt><dd>${esc(e.lieu)} | <a href="${esc(itineraire(e))}" target="_blank" rel="noopener">Itinéraire ↗</a></dd>`:""}
       ${e.type?`<dt>Type</dt><dd>${esc(e.type)}</dd>`:""}
       ${e.tarif?`<dt>Tarif</dt><dd>${esc(e.tarif)}</dd>`:""}
-      ${e.inscription_ouverture||e.inscription_fermeture?`<dt>Inscr.</dt><dd>${e.inscription_ouverture?"du "+fmt(e.inscription_ouverture,{day:"numeric",month:"short"})+" ":""}${e.inscription_fermeture?"au "+fmt(e.inscription_fermeture,{day:"numeric",month:"short",year:"numeric"}):""}</dd>`:""}
       ${e.commentaires?`<dt>Infos</dt><dd>${esc(e.commentaires)}</dd>`:""}
     </dl>
-    ${!passe?inscription(e):""}
     ${lien&&!passe?`<a class="cta" href="${esc(lien)}" target="_blank" rel="noopener">S'inscrire sur le site de l'organisateur ↗</a>`:""}
+    ${e.lien_resultats?`<a class="btn sec" href="${esc(lienSur(e.lien_resultats))}" target="_blank" rel="noopener">Site des résultats ↗</a>`:""}
     ${aRes?`<button class="btn acc" data-res="${e.id}">Résultats et photos</button>`:""}
     ${p?`<div class="gpx"><div class="row"><b>${ps.length>1?ps.length+" parcours":"Parcours"}</b>${p.gpx?`<button class="btn sec small" data-dlgpx="${p.id}">Télécharger le GPX</button>`:""}</div>
       ${ps.length>1?`<div class="chips">${ps.map(x=>`<button data-selp="${e.id}:${x.id}" aria-pressed="${x.id===p.id}">${esc(labelP(x))}</button>`).join("")}</div>`:""}
-      <dl class="facts">${p.nom?`<dt>Nom</dt><dd>${esc(p.nom)}</dd>`:""}<dt>Type</dt><dd>${DISC[p.discipline]||""}${distP(p)?" · "+distP(p):""}</dd>${p.heure_depart?`<dt>Départ</dt><dd>${heure(p.heure_depart)}</dd>`:""}</dl>
+      <dl class="facts">${p.nom?`<dt>Nom</dt><dd>${esc(p.nom)}</dd>`:""}<dt>Type</dt><dd>${DISC[p.discipline]||""}${distP(p)?" | "+distP(p):""}</dd>${p.heure_depart?`<dt>Départ</dt><dd>${heure(p.heure_depart)}</dd>`:""}</dl>
       ${p.gpx&&g&&cartesOK()?'<div class="carte" id="carte"></div>':""}
       ${p.gpx?(g?traceSVG(g,cartesOK()):g===false?`<span class="hint">Tracé illisible, le fichier reste téléchargeable.</span>`:`<span class="hint">Chargement du parcours…</span>`):""}</div>`:""}
     ${!(p?.gpx&&g)&&e.lieu_lat!=null&&cartesOK()?'<div class="carte" id="carte"></div>':""}
@@ -1100,7 +1101,7 @@ function repondre(eid,rep){
 function gererParticipants(id){
   const e=evt(id);if(!e)return fermer();const p=S.part[id]||{};
   ouvrirPanel(`<div class="ph"><h3>Participants</h3><button class="x" data-close aria-label="Fermer">✕</button></div>
-    <span class="hint">${esc(e.evenement)} · ${plage(e)}</span>
+    <span class="hint">${esc(e.evenement)} | ${plage(e)}</span>
     <div>${S.membres.map(m=>{const v=p[m.id];return `<div class="pm"><b class="cell-m">${avatar(m.id,"s")}${esc(prenom(m.id))}</b><div class="tri" role="group" aria-label="Participation de ${esc(prenom(m.id))}">
       <button class="y" data-set="${id}:${m.id}:1" aria-pressed="${v===true}">Vient</button><button class="n" data-set="${id}:${m.id}:0" aria-pressed="${v===false}">Absent</button><button class="z" data-set="${id}:${m.id}:" aria-pressed="${v===undefined}">—</button></div></div>`}).join("")}</div>
     <button class="btn sec" data-open="${id}">Retour à la fiche</button>`,{k:"gererParticipants",id});
@@ -1122,7 +1123,7 @@ function editeurParcours(){
       ?`<label for="bp-${i}-f">Format<select id="bp-${i}-f" data-pi="${i}" data-pk="format"><option value=""></option>${FORMATS_TRI.map(f=>`<option value="${f}"${f===p.format?" selected":""}>${fmtTri(f)}</option>`).join("")}</select></label>`
       :`<label for="bp-${i}-k">Distance (km)<input id="bp-${i}-k" type="number" step="0.1" min="0" inputmode="decimal" data-pi="${i}" data-pk="km" value="${p.km??""}" placeholder="Auto avec le GPX"></label>`}
       <label for="bp-${i}-h">Heure de départ<input id="bp-${i}-h" type="time" data-pi="${i}" data-pk="heure_depart" value="${(p.heure_depart||"").slice(0,5)}"></label></div>
-    ${p.gpx&&!p.retirerGpx?`<div class="row" style="justify-content:flex-start;gap:8px"><span class="hint">Trace actuelle : ${esc(p.gpx_nom||"GPX")}</span><button type="button" class="btn del small" data-rmgpx="${i}">Retirer la trace</button></div>`:p.retirerGpx?`<span class="hint">Trace « ${esc(p.gpx_nom||"GPX")} » retirée à l'enregistrement · <button type="button" class="lien-btn" data-rmgpx="${i}">annuler</button></span>`:""}
+    ${p.gpx&&!p.retirerGpx?`<div class="row" style="justify-content:flex-start;gap:8px"><span class="hint">Trace actuelle : ${esc(p.gpx_nom||"GPX")}</span><button type="button" class="btn del small" data-rmgpx="${i}">Retirer la trace</button></div>`:p.retirerGpx?`<span class="hint">Trace « ${esc(p.gpx_nom||"GPX")} » retirée à l'enregistrement | <button type="button" class="lien-btn" data-rmgpx="${i}">annuler</button></span>`:""}
     <label for="bp-${i}-g">${p.gpx&&!p.retirerGpx?"Remplacer la trace GPX":"Trace GPX"}<input id="bp-${i}-g" type="file" accept=".gpx,application/gpx+xml,application/octet-stream" data-pi="${i}" data-pk="fichier"></label>
   </div>`).join("")+`<button type="button" class="btn sec" id="bp-add">+ Ajouter un parcours</button>`;
 }
@@ -1144,18 +1145,15 @@ function formEvt(e={},opts0={}){
     ${opts0.resultat?"":`<label class="check" for="f-inc"><input id="f-inc" type="checkbox" name="inconnue"${e.id&&!e.date_debut?" checked":""}> Date encore inconnue</label>`}
     <div class="grid2" id="f-dates"${e.id&&!e.date_debut?" hidden":""}><label for="f-dd">Date début<input id="f-dd" type="date" name="date_debut"${e.id&&!e.date_debut?"":" required"} value="${e.date_debut||(opts0.resultat?J(0):"")}"></label>
       <label for="f-df">Date fin<input id="f-df" type="date" name="date_fin" value="${e.date_fin||""}"></label></div>
-    <div class="grid2"><label for="f-io">Inscription (ouverture)<input id="f-io" type="date" name="inscription_ouverture" value="${e.inscription_ouverture||""}"></label>
-      <label for="f-if">Inscription (fermeture)<input id="f-if" type="date" name="inscription_fermeture" value="${e.inscription_fermeture||""}"></label></div>
     <div class="grid2"><label for="f-tarif">Tarif<input id="f-tarif" name="tarif" value="${esc(e.tarif)}" placeholder="25 €"></label>
-      <label for="f-lien">Lien d'inscription<input id="f-lien" type="url" name="lien" value="${esc(e.lien)}" placeholder="https://…"></label></div>
-    <label for="f-lr">Lien vers les résultats officiels (une fois publiés)<input id="f-lr" type="url" name="lien_resultats" value="${esc(e.lien_resultats)}" placeholder="https://…"></label>
+      <label for="f-lien">Site d'inscription<input id="f-lien" type="url" name="lien" value="${esc(e.lien)}" placeholder="https://…"></label></div>
+    <label for="f-lr">Site des résultats<input id="f-lr" type="url" name="lien_resultats" value="${esc(e.lien_resultats)}" placeholder="https://…"></label>
     <label for="f-aff">${e.affiche?"Remplacer l'affiche":"Affiche (image)"}<input id="f-aff" type="file" accept="image/*"></label>
     ${e.affiche?`<label class="check" for="f-affx"><input id="f-affx" type="checkbox" name="retirer_affiche"> Retirer l'affiche actuelle</label>`:""}
     <div class="sect">Parcours, distances et horaires</div>
     <span class="hint">Un parcours par distance ou format, chacun avec son heure de départ et son GPX. Pour une simple sortie, un seul parcours suffit pour indiquer l'heure.</span>
     <div id="bp" style="display:grid;gap:10px">${editeurParcours()}</div>
     <label for="f-com">Commentaires<textarea id="f-com" name="commentaires" rows="2">${esc(e.commentaires)}</textarea></label>
-    <label class="check" for="f-real"><input id="f-real" type="checkbox" name="realise"${e.realise?" checked":""}> Réalisé</label>
     <div class="row">${e.id?`<button type="button" class="btn del" id="f-del">Supprimer</button>`:"<span></span>"}
       <span style="display:flex;gap:8px"><button type="button" class="btn sec" ${e.id?`data-open="${e.id}"`:"data-close"}>Annuler</button><button class="btn pri" id="f-ok">Enregistrer</button></span></div>
   </form>`);
@@ -1179,7 +1177,7 @@ function formEvt(e={},opts0={}){
     try{
       const d=Object.fromEntries(new FormData(ev.target));
       const row={evenement:d.evenement.trim(),type:nul(d.type),saison:nul(d.saison),lieu:nul(d.lieu),date_debut:d.inconnue?null:d.date_debut,date_fin:d.inconnue?null:(d.date_fin&&d.date_fin>=d.date_debut?d.date_fin:d.date_debut),heure_depart:null,
-        inscription_ouverture:nul(d.inscription_ouverture),inscription_fermeture:nul(d.inscription_fermeture),tarif:nul(d.tarif),lien:nul(d.lien),lien_resultats:nul(d.lien_resultats),commentaires:nul(d.commentaires),realise:!!d.realise,lieu_lat:d.lieu_lat?+d.lieu_lat:null,lieu_lon:d.lieu_lon?+d.lieu_lon:null};
+        tarif:nul(d.tarif),lien:nul(d.lien),lien_resultats:nul(d.lien_resultats),commentaires:nul(d.commentaires),lieu_lat:d.lieu_lat?+d.lieu_lat:null,lieu_lon:d.lieu_lon?+d.lieu_lon:null};
       if(!e.id)row.cree_par=me();
       const pre=bureau()?"":`membres/${me()}/`;
       const aff=$("#f-aff").files[0],anciens=[];
@@ -1209,22 +1207,11 @@ function formEvt(e={},opts0={}){
 
 
 // #####################################################################
-// SECTION 8 · RÉSULTATS
+// SECTION 8 | RÉSULTATS
 // #####################################################################
 // ================= Résultats =================
 const enSecondes=t=>{if(!t)return Infinity;const p=t.split(":").map(Number);return p.some(isNaN)?Infinity:p.reduce((a,b)=>a*60+b,0)};
-// Palmarès : nombre de top 10 / 5 / 3 / victoires et membres les plus prolifiques
 const resOK=mid=>porteeRes==="club"||+mid===+(membreRes||me());
-const quiRes=()=>porteeRes==="club"?"du club":(+(membreRes||me())===me()?"perso":"de "+prenom(membreRes));
-function palmares(){
-  const evs=evsSaison();
-  const tot={t10:0,t5:0,t3:0,t1:0},parM={};
-  for(const [eid,r] of Object.entries(S.res)){if(!evs.has(+eid))continue;
-    for(const [mid,x] of Object.entries(r)){if(!resOK(mid))continue;const p=x.abandon?null:rangDe(x),m=parM[mid]??={id:+mid,t10:0,t5:0,t3:0,t1:0,n:0};m.n++;
-      if(!p)continue;if(p<=10){tot.t10++;m.t10++}if(p<=5){tot.t5++;m.t5++}if(p<=3){tot.t3++;m.t3++}if(p===1){tot.t1++;m.t1++}}}
-  const top=Object.values(parM).filter(m=>m.t10>0&&S.membres.some(x=>x.id===m.id)).sort((a,b)=>b.t10-a.t10||b.t3-a.t3||b.t1-a.t1||b.n-a.n).slice(0,3);
-  return {tot,top};
-}
 const anneeDe=e=>e.date_debut.slice(0,4);
 const evsSaison=()=>new Set(S.evts.filter(e=>anneeRes==="Toutes"||anneeDe(e)===anneeRes).map(e=>e.id));
 const bilanMasque=()=>{try{return localStorage.getItem("bilanMasque")!=="0"}catch(e){return true}};
@@ -1237,82 +1224,52 @@ function renderSaisons(){
     <div class="seg" role="tablist"><button data-portee="club" aria-selected="${porteeRes==="club"}">Club</button><button data-portee="indiv" aria-selected="${porteeRes==="indiv"}">Individuel</button></div>
     ${choixM}
     <div class="periode"><div class="chips">${annees.map(a=>`<button data-annee="${a}" aria-pressed="${a===anneeRes}">${a==="Toutes"?"Tous temps":a}</button>`).join("")}</div>
-      <button class="bilan-t${bilanMasque()?" ferme":""}" data-toggle-bilan aria-expanded="${!bilanMasque()}" title="${bilanMasque()?"Afficher":"Masquer"} le bilan, le palmarès et les ultras">${bilanMasque()?"Afficher le bilan ▸":"Masquer le bilan ▾"}</button></div></div>`;
+      <button class="bilan-t${bilanMasque()?" ferme":""}" data-toggle-bilan aria-expanded="${!bilanMasque()}" title="${bilanMasque()?"Afficher":"Masquer"} le bilan">${bilanMasque()?"Afficher le bilan ▸":"Masquer le bilan ▾"}</button></div></div>`;
 }
 // Bilan : club (évènements, participations…) ou individuel (un membre)
 function renderBilan(){
   const evs=evsSaison(),passes=S.evts.filter(e=>evs.has(e.id)&&jours(e.date_debut)<=0),indiv=porteeRes==="indiv",cible=+(membreRes||me());
-  let nev=0,part=0,fin=0,km=0,ultras=0,pod=0,t10=0;const parM={},moi={evts:0,km:0,fin:0};
+  let nev=0,part=0,fin=0,t1=0,t3=0,t10=0;const parM={},moi={evts:0,d:{}};
   for(const e of passes){
     const r=S.res[e.id]||{},p=S.part[e.id]||{};
     const venus=new Set([...Object.entries(p).filter(([,v])=>v===true).map(([m])=>+m),...Object.keys(r).map(Number)]);
     if(indiv){if(venus.has(cible))nev++}else{nev++;part+=venus.size;venus.forEach(m=>parM[m]=(parM[m]||0)+1)}
-    if(venus.has(me()))moi.evts++;
-    for(const [mid,x] of Object.entries(r)){if(x.abandon)continue;const i=infosRes(e.id,x),rg=rangDe(x);
-      if(+mid===me()){moi.fin++;if(i.disc!=="triathlon"&&i.km)moi.km+=i.km}
-      if(!resOK(mid))continue;
-      fin++;if(i.ultra)ultras++;if(rg&&rg<=3)pod++;if(rg&&rg<=10)t10++;if(i.disc!=="triathlon"&&i.km)km+=i.km}
+    if(venus.has(me())){moi.evts++;const k=disciplineDe(e.type);moi.d[k]=(moi.d[k]||0)+1}
+    for(const [mid,x] of Object.entries(r)){if(x.abandon||!resOK(mid))continue;const rg=rangDe(x);
+      fin++;if(rg&&rg<=10)t10++;if(rg&&rg<=3)t3++;if(rg===1)t1++}
   }
   const t=(v,l,c="")=>`<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`;
-  const periode=anneeRes==="Toutes"?"tous temps":anneeRes;
+  const cases=t(fin,"finishers")+t(t10,"top 10")+t(t3,"top 3","acc")+t(t1,"top 1","acc");
+  const DL={course:"course à pied",velo:"vélo",triathlon:"triathlon",autre:"autre"},det=Object.entries(moi.d).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} en ${DL[k]}`);
   if(indiv)return `<article class="card"><div class="row"><h2>Bilan ${esc(prenom(cible))}</h2><span class="annee-t">${anneeRes==="Toutes"?"∞":anneeRes}</span></div>
-    <div class="tiles">${t(nev,"évènements")+t(fin,"finishers")+t(fmtKm(Math.round(km)),"km parcourus")+t(t10,"top 10")+t(pod,"podiums","acc")+t(ultras,"ultras","acc")}</div>
-    <span class="hint">Période : ${periode}. Km des courses terminées en vélo et course à pied.</span></article>`;
+    <div class="tiles t5">${t(nev,"évènements")+cases}</div></article>`;
   const ass=Object.entries(parM).filter(([m])=>S.membres.some(x=>x.id==m)).sort((a,b)=>b[1]-a[1]||prenom(a[0]).localeCompare(prenom(b[0]))).slice(0,5),maxA=Math.max(1,...ass.map(a=>a[1]));
   return `<article class="card"><div class="row"><h2>Bilan du club</h2><span class="annee-t">${anneeRes==="Toutes"?"∞":anneeRes}</span></div>
-    <div class="tiles">${t(nev,"évènements")+t(part,"participations")+t(fin,"finishers")+t(fmtKm(Math.round(km)),"km parcourus")+t(ultras,"ultras","acc")+t(pod,"podiums","acc")}</div>
-    <div class="moi-bilan"><b>Ton bilan :</b> ${moi.evts} évènement${moi.evts>1?"s":""}, ${moi.fin} résultat${moi.fin>1?"s":""}${moi.km?`, ${fmtKm(Math.round(moi.km))} km`:""}.</div>
+    <div class="tiles">${t(nev,"évènements")+t(part,"participations")+cases}</div>
+    <div class="moi-bilan"><b>Ton bilan :</b> ${moi.evts} évènement${moi.evts>1?"s":""}${det.length?" dont "+det.join(", "):""}.</div>
     ${ass.length?`<div class="sect">Les plus assidus</div><div class="assidus">${ass.map(([m,n])=>`<div>${avatar(+m,"s")}<b>${esc(prenom(m))}</b><span class="n">${n}</span><span></span><span class="bar-a" style="width:${n/maxA*100}%"></span></div>`).join("")}</div>`:""}
-    <span class="hint">Période : ${periode}. Km cumulés des finishers en vélo et course à pied.</span>
-  </article>`;
-}
-function renderPalmares(){
-  const {tot,top}=palmares(),cols=[["Top 10",tot.t10],["Top 5",tot.t5],["Top 3",tot.t3],["Victoires",tot.t1]],max=Math.max(1,tot.t10);
-  const desc=m=>`${m.t10} top 10${m.t3?` · ${m.t3} podium${m.t3>1?"s":""}`:""}${m.t1?` · ${m.t1} victoire${m.t1>1?"s":""}`:""}`;
-  const ord=[top[1],top[0],top[2]],cls=["p2","p1","p3"],num=[2,1,3];
-  return `<article class="card"><h2>Palmarès ${quiRes()}</h2>
-    <div class="palm" role="img" aria-label="Top 10 : ${tot.t10}, top 5 : ${tot.t5}, top 3 : ${tot.t3}, victoires : ${tot.t1}">${cols.map(([l,v])=>`<div class="col"><span class="v">${v}</span><div class="tr"><div class="b" style="height:${v/max*100}%"></div></div></div>`).join("")}</div>
-    <div class="palm-l">${cols.map(([l])=>`<span>${l}</span>`).join("")}</div>
-    ${porteeRes==="club"?`<div class="sect">Les plus prolifiques</div>
-    ${top.length?`<div class="podium">${ord.map((m,i)=>m?`<div class="p ${cls[i]}">${avatar(m.id)}<b>${esc(prenom(m.id))}</b><span>${desc(m)}</span><div class="step">${num[i]}</div></div>`:"<div></div>").join("")}</div>`
-      :`<span class="hint">Pas encore de top 10 sur cette période. Indique ta place dans tes résultats pour alimenter le palmarès.</span>`}`:""}
-  </article>`;
-}
-function renderUltras(){
-  const evs=evsSaison(),liste=[],parM={};
-  for(const [eid,r] of Object.entries(S.res)){if(!evs.has(+eid))continue;const e=evt(eid);
-    for(const [mid,x] of Object.entries(r)){if(!resOK(mid))continue;const i=infosRes(+eid,x);if(!i.ultra)continue;liste.push({mid:+mid,e,lib:i.lib});parM[mid]=(parM[mid]||0)+1}}
-  liste.sort((a,b)=>b.e.date_debut.localeCompare(a.e.date_debut));
-  const membres=Object.entries(parM).filter(([m])=>S.membres.some(x=>x.id==m)).sort((a,b)=>b[1]-a[1]||prenom(a[0]).localeCompare(prenom(b[0])));
-  return `<article class="card"><div class="row"><h2>Ultras ${quiRes()}</h2><span class="big">${liste.length}</span></div>
-    <span class="hint">Course à pied de plus de 40 km, vélo de plus de 150 km, triathlon format L, XL ou XXL (Ironman).</span>
-    ${liste.length?`${porteeRes==="club"?`<div class="ugrid">${membres.map(([m,n])=>`<div class="u">${avatar(+m).replace("</span>",`<i>×${n}</i></span>`)}<b>${esc(prenom(m))}</b></div>`).join("")}</div>`:""}
-      <div class="sect">${porteeRes==="club"?"Derniers ultras":"Ultras terminés"}</div>
-      <div class="uliste">${liste.slice(0,porteeRes==="club"?8:50).map(u=>`<div>${avatar(u.mid,"s")}<b>${esc(prenom(u.mid))} · ${esc(u.e.evenement)}</b><span></span><span>${fmt(u.e.date_debut,{day:"numeric",month:"short",year:"numeric"})}${u.lib?" · "+esc(u.lib):""}</span></div>`).join("")}</div>`
-      :`<span class="hint">Pas d'ultra sur cette période. Choisis ton parcours (ou ta distance) dans tes résultats.</span>`}
   </article>`;
 }
 function renderResultats(){
   const evsA=evsSaison(),cib=+(membreRes||me()),l=S.evts.filter(e=>jours(e.date_debut)<=0&&evsA.has(e.id)&&(porteeRes==="club"||S.part[e.id]?.[cib]===true||S.res[e.id]?.[cib])).sort((a,b)=>b.date_debut.localeCompare(a.date_debut));
   const masque=bilanMasque();
   $("#results").innerHTML=renderSaisons()
-    +(masque?"":renderBilan()+renderPalmares()+renderUltras())
-    +`<div class="ajout"><span>Une course qui n'est pas dans la liste ?</span><button class="btn pri small" data-ajout-course>+ Ajouter une course</button></div>`
-    +(l.length?`<div class="sect">Évènements${porteeRes==="indiv"?" de "+esc(prenom(cib)):""}${anneeRes!=="Toutes"?" · "+anneeRes:""}</div>`:"")+(l.map(e=>{const r=S.res[e.id]||{},m=S.medias[e.id]||[],q=qui(e),nr=Object.keys(r).length;
+    +(masque?"":renderBilan())
+    +(l.length?`<div class="sect">Évènements${porteeRes==="indiv"?" de "+esc(prenom(cib)):""}${anneeRes!=="Toutes"?" | "+anneeRes:""}</div>`:"")+(parMois("r-"+porteeRes,l,e=>{const r=S.res[e.id]||{},m=S.medias[e.id]||[],q=qui(e),nr=Object.keys(r).length;
     return `<article class="card tap" data-res="${e.id}">
       <div class="top">${bib(e)}<div class="info"><h2>${esc(e.evenement)}</h2>
         <div class="meta">${e.type?`<span class="type">${esc(e.type)}</span>`:""}${e.lieu?`<span>${esc(e.lieu)}</span>`:""}</div>
         <div class="extras"><span class="pill">${q.oui.length} participant${q.oui.length>1?"s":""}</span><span class="pill">${nr} résultat${nr>1?"s":""}</span><span class="pill">${m.length} média${m.length>1?"s":""}</span>${e.lien_resultats?`<span class="pill">Résultats officiels</span>`:""}</div></div></div>
       ${m.length?`<div class="thumbs">${m.slice(-3).map(x=>{const u=S.urls["medias/"+x.chemin];return u?(x.type==="video"?`<video src="${esc(u)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(u)}" alt="${esc(x.legende||"Photo")}" loading="lazy">`):""}).join("")}</div>`:""}
-      <span class="more">${jours(e.date_debut)===0?"C'est aujourd'hui · ajoute ton résultat ›":"Voir les résultats ›"}</span>
-    </article>`}).join("")||`<div class="empty"><b>Pas encore de résultats</b>Les évènements apparaissent ici dès leur jour J.</div>`);
+      <span class="more">${jours(e.date_debut)===0?"C'est aujourd'hui | ajoute ton résultat ›":"Voir les résultats ›"}</span>
+    </article>`})||`<div class="empty"><b>Pas encore de résultats</b>Les évènements apparaissent ici dès leur jour J.</div>`);
 }
 // ---------- E-mails à la demande (bureau) : la demande est déposée, la tâche GitHub l'envoie dans les 15 minutes ----------
 async function envoiMail(id){
   const e=evt(id);if(!e)return;const passe=e.date_fin&&e.date_fin<J(0)||e.date_debut&&e.date_debut<J(0);
   const venus=Object.values(S.part[id]||{}).filter(v=>v===true).length,tous=S.complets.filter(x=>x.actif&&x.email).length;
   ouvrirPanel(`<form id="fen"><div class="ph"><h3>Envoyer un e-mail</h3><button type="button" class="x" data-close aria-label="Fermer">✕</button></div>
-    <p class="hint" style="margin:0">${esc(e.evenement)}${e.date_debut?" · "+fmt(e.date_debut,{day:"numeric",month:"long",year:"numeric"}):""}</p>
+    <p class="hint" style="margin:0">${esc(e.evenement)}${e.date_debut?" | "+fmt(e.date_debut,{day:"numeric",month:"long",year:"numeric"}):""}</p>
     <span class="sect" style="padding:0">Quel e-mail ?</span>
     <div class="seg" role="radiogroup">${[["bilan","Bilan (résultats, photos)"],["rappel","Rappel (date, lieu, parcours)"]].map(([v,l])=>`<label class="segr"><input type="radio" name="type" value="${v}"${(passe?"bilan":"rappel")===v?" checked":""}><span>${l}</span></label>`).join("")}</div>
     <span class="sect" style="padding:0">À qui ?</span>
@@ -1327,7 +1284,7 @@ async function envoiMail(id){
     toast("Demande enregistrée : l'e-mail part dans les 15 minutes",4000);b.textContent="Demander l'envoi";delete b.dataset.ok;histo()};
   const histo=async()=>{const {data}=await sb.from("envois").select("*").eq("evenement_id",id).order("id",{ascending:false}).limit(6);const z=$("#en-hist");if(!z||!data?.length)return;
     const C={moi:"moi",participants:"participants",tous:"tous les membres"},St={en_attente:"⏳ en attente",envoye:"✓ envoyé",erreur:"⚠ erreur"};
-    z.innerHTML=`<span class="sect" style="padding:0">Dernières demandes</span><ul class="lignes">${data.map(x=>`<li><span>${x.type==="bilan"?"Bilan":"Rappel"} → ${C[x.cible]}<br><small class="hint">${new Date(x.demande_le||Date.now()).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.detail?" · "+esc(x.detail):""}</small></span><b>${St[x.statut||"en_attente"]}${x.statut==="envoye"&&x.nb!=null?` (${x.nb})`:""}</b></li>`).join("")}</ul>`};
+    z.innerHTML=`<span class="sect" style="padding:0">Dernières demandes</span><ul class="lignes">${data.map(x=>`<li><span>${x.type==="bilan"?"Bilan":"Rappel"} → ${C[x.cible]}<br><small class="hint">${new Date(x.demande_le||Date.now()).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.detail?" | "+esc(x.detail):""}</small></span><b>${St[x.statut||"en_attente"]}${x.statut==="envoye"&&x.nb!=null?` (${x.nb})`:""}</b></li>`).join("")}</ul>`};
   histo();
 }
 function ficheResultats(id){
@@ -1336,13 +1293,13 @@ function ficheResultats(id){
   const ids=[...new Set([...q.oui.map(x=>x.id),...Object.keys(r).map(Number)])].sort((a,b)=>enSecondes(r[a]?.temps)-enSecondes(r[b]?.temps)||(rangDe(r[a])||1e9)-(rangDe(r[b])||1e9)||prenom(a).localeCompare(prenom(b)));
   const peut=mid=>mid===moi||bureau();let rang=0;
   ouvrirPanel(`<div class="ph"><h3>${esc(e.evenement)}</h3><button class="x" data-close aria-label="Fermer">✕</button></div>
-    <span class="hint">${plage(e)}${e.lieu?" · "+esc(e.lieu):""}</span>
+    <span class="hint">${plage(e)}${e.lieu?" | "+esc(e.lieu):""}</span>
     ${lienSur(e.lien_resultats)?`<a class="cta" href="${esc(lienSur(e.lien_resultats))}" target="_blank" rel="noopener">Résultats officiels de l'organisateur ↗</a>`:""}
     ${peutModifier(e)?`<form id="flr" class="row" style="align-items:end"><label for="lr-u" style="flex:1">${e.lien_resultats?"Modifier le lien":"Lien vers les résultats officiels"}<input id="lr-u" type="url" inputmode="url" value="${esc(e.lien_resultats)}" placeholder="https://…"></label><button class="btn sec" id="lr-ok">Enregistrer</button></form>`:""}
     <div class="sect">Résultats du club</div>
     <div>${ids.map(mid=>{const x=r[mid],rg=!x?.abandon&&(x?.temps||rangDe(x))?++rang:"";return `<div class="res">
       <div class="rank">${rg||"–"}</div>
-      <div class="nm"><b>${avatar(mid,"s")}${esc(prenom(mid))}${mid===moi?" (moi)":""}${x&&infosRes(id,x).ultra?` <span class="ultra">ULTRA</span>`:""}${x?.abandon?` <span class="ab">ABANDON</span>`:""}</b><span>${x?[placeTxt(x),infosRes(id,x).lib,x.commentaire].filter(Boolean).map(esc).join(" · ")||"Résultat enregistré":"Pas encore de résultat"}</span></div>
+      <div class="nm"><b>${avatar(mid,"s")}${esc(prenom(mid))}${mid===moi?" (moi)":""}${x&&infosRes(id,x).ultra?` <span class="ultra">ULTRA</span>`:""}${x?.abandon?` <span class="ab">ABANDON</span>`:""}</b><span>${x?[placeTxt(x),infosRes(id,x).lib,x.commentaire].filter(Boolean).map(esc).join(" | ")||"Résultat enregistré":"Pas encore de résultat"}</span></div>
       <div class="chrono">${esc(x?.temps||"")}</div>
       ${peut(mid)?`<div class="acts"><button class="btn sec small" data-editres="${id}:${mid}">${x?"Modifier":"Ajouter"} ${mid===moi?"mon résultat":"le résultat"}</button></div>`:""}
     </div>`}).join("")||`<div class="empty">Personne n'est encore indiqué comme participant.</div>`}</div>
@@ -1419,7 +1376,7 @@ function voirMedia(eid,id){
   ouvrirPanel(`<div class="ph"><h3>${esc(x.legende||(x.type==="video"?"Vidéo":"Photo"))}</h3><button class="x" data-close aria-label="Fermer">✕</button></div>
     <div class="viewer" id="viewer">${x.type==="video"?`<video src="${esc(u)}" controls playsinline></video>`:`<img src="${esc(u)}" alt="${esc(x.legende||"")}">`}
       ${l.length>1?`<button class="nav-m g" data-defiler="-1" aria-label="Photo précédente">‹</button><button class="nav-m d" data-defiler="1" aria-label="Photo suivante">›</button><span class="compteur">${i+1} / ${l.length}</span>`:""}</div>
-    <span class="hint">Ajouté par ${esc(prenom(x.auteur_id))}${l.length>1?" · glisse ou utilise les flèches pour passer d'une photo à l'autre":""}</span>
+    <span class="hint">Ajouté par ${esc(prenom(x.auteur_id))}${l.length>1?" | glisse ou utilise les flèches pour passer d'une photo à l'autre":""}</span>
     ${x.auteur_id===me()?`<label for="m-leg">Légende<input id="m-leg" value="${esc(x.legende)}" maxlength="140"></label>`:""}
     <div class="row">${x.auteur_id===me()||bureau()?`<button class="btn del" id="m-del">Supprimer</button>`:"<span></span>"}
       <span style="display:flex;gap:8px"><button class="btn sec" data-dlmedia="${eid}:${x.id}">Télécharger</button><button class="btn sec" data-res="${eid}">Retour</button></span></div>`,{media:[eid,x.id]});
@@ -1434,7 +1391,7 @@ function voirMedia(eid,id){
 
 
 // #####################################################################
-// SECTION 9 · SONDAGES
+// SECTION 9 | SONDAGES
 // #####################################################################
 // ================= Sondages =================
 function carteSondage(s){
@@ -1442,12 +1399,12 @@ function carteSondage(s){
     const tot=s.options.map((_,i)=>+(st.totaux?.[i]||0)),max=Math.max(1,...tot),voir=mes.length||clos||bureau();
     return `<article class="card">
       <div class="info"><h2>${esc(s.question)}</h2>${s.archive?`<span class="pill" style="justify-self:start">Archivé</span>`:""}
-        <span class="hint">${s.multiple?"Plusieurs choix possibles":"Un seul choix"} · ${nv} réponse${nv>1?"s":""} · ${clos?"clos le "+fmt(s.limite,{day:"numeric",month:"long"}):"jusqu'au "+fmt(s.limite,{day:"numeric",month:"long"})}</span></div>
+        <span class="hint">${clos?"Clos le "+fmt(s.limite,{day:"numeric",month:"long"}):"Jusqu'au "+fmt(s.limite,{day:"numeric",month:"long"})+" | tu peux modifier ta réponse jusqu'à la clôture"}</span></div>
       ${s.fichier?`<button class="pj" data-pj="${s.id}"><span class="ic">${esc(ext(s.fichier_nom||"PDF"))}</span><span class="nm"><small>Document à consulter</small><b>${esc(s.fichier_nom||"Pièce jointe")}</b></span><span class="go">Ouvrir</span></button>`:""}
       <div class="opts">${s.options.map((o,i)=>`<button class="opt${s.multiple?"":" radio"}" data-vote="${s.id}:${i}" aria-pressed="${mes.includes(i)}"${clos?" disabled":""}>
         <span class="fill" style="width:${voir?tot[i]/max*100:0}%"></span>
         <span class="lab"><span class="box">${mes.includes(i)?"✓":""}</span>${esc(o)}</span>${voir?`<span class="n">${tot[i]}</span>`:""}</button>`).join("")}</div>
-      <span class="hint">${clos?"Sondage terminé.":mes.length?"Ta réponse est enregistrée, tu peux la modifier jusqu'à la clôture.":"Réponds pour voir les résultats."}</span>
+      ${!clos&&!mes.length?`<span class="hint">Réponds pour voir les résultats.</span>`:""}
       ${bureau()?`<details><summary class="more">Détail des réponses (bureau)</summary><div class="who" style="margin-top:8px">${s.options.map((o,i)=>`<div><span class="lbl">${esc(o)}</span>${S.membres.filter(m=>(S.votes[s.id]?.[m.id]||[]).includes(i)).map(m=>`<span class="tag y">${esc(prenom(m.id))}</span>`).join("")||`<span class="hint">personne</span>`}</div>`).join("")}
         <div class="row" style="justify-content:flex-start"><button class="btn sec small" data-modsondage="${s.id}">Modifier</button><button class="btn sec small" data-archiver="${s.id}">${s.archive?"Désarchiver":"Archiver"}</button><button class="btn del small" data-delsondage="${s.id}">Supprimer le sondage</button></div></div></details>`:""}
     </article>`;
@@ -1499,7 +1456,7 @@ function formSondage(s0={}){
 
 
 // #####################################################################
-// SECTION 10 · BOUTIQUE
+// SECTION 10 | BOUTIQUE
 // #####################################################################
 // ================= Guide des tailles : le PDF déposé par le bureau (Boutique › Réglages) =================
 const guidePdf=()=>!!S.boutique?.guide;
@@ -1537,7 +1494,7 @@ function carteArticle(a,ouv){
       ${opts.length?`<select data-at="taille" aria-label="Taille">${def?"":'<option value="">Taille…</option>'}${liste.map(t=>`<option${t===def?" selected":""}>${esc(t)}</option>`).join("")}</select>`:""}
       <select data-at="q" aria-label="Quantité">${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join("")}</select>
       <button class="btn pri small" data-ajart="${a.id}">Ajouter</button></div>
-      ${a.taille==="maillot"||a.taille==="cuissard"?`<span class="hint">${def?`Taille ${a.taille} de ton profil : <b>${esc(def)}</b>`:`Taille ${a.taille} pas encore renseignée`} · <button class="lien-btn" data-v="profil">mes tailles</button>${guidePdf()?` · <button class="lien-btn" data-gtailles>guide des tailles</button>`:""}</span>`:""}`:""}
+      ${a.taille==="maillot"||a.taille==="cuissard"?`<span class="hint">${def?`Taille ${a.taille} de ton profil : <b>${esc(def)}</b>`:`Taille ${a.taille} pas encore renseignée`} | <button class="lien-btn" data-v="profil">mes tailles</button>${guidePdf()?` | <button class="lien-btn" data-gtailles>guide des tailles</button>`:""}</span>`:""}`:""}
     ${bureau()?`<button class="btn sec small" data-article="${a.id}" style="justify-self:start">✎ Modifier l'article</button>`:""}
   </article>`;
 }
@@ -1606,10 +1563,10 @@ function carteBilanCommande(){
     <button class="btn pri" data-recap>Copier le récap pour le fournisseur</button>`:`<span class="hint">Aucune commande pour l'instant.</span>`}
     ${formPourMembre()}
     ${lignes.length?`
-    <span class="sect">Par membre · ${ids.filter(i=>S.suivi[i]?.paye).length}/${ids.length} payés · ${remis}/${ids.length} remis</span>
+    <span class="sect">Par membre | ${ids.filter(i=>S.suivi[i]?.paye).length}/${ids.length} payés | ${remis}/${ids.length} remis</span>
     <div class="recap-m">${ids.map(i=>{const su=S.suivi[i]||{},l=lignesDe(i),reste=resteDu(i),nb=l.reduce((t,c)=>t+c.quantite,0);
       return `<details class="rm"${recapOuverts.has(i)?" open":""} data-rm="${i}"><summary>
-          <span class="rm-n"><b>${esc(nomComplet(i))}</b><small>${SEXE[S.profils[i]?.sexe]||`<span class="status warn">sexe ?</span>`} · ${nb} pièce${nb>1?"s":""}</small></span>
+          <span class="rm-n"><b>${esc(nomComplet(i))}</b><small>${SEXE[S.profils[i]?.sexe]||`<span class="status warn">sexe ?</span>`} | ${nb} pièce${nb>1?"s":""}</small></span>
           <span class="rm-t">${eur(totalDe(l))}</span>
           <span class="rm-s">${su.remis?`<i class="ok">Remis</i>`:su.paye&&reste>0?`<i class="warn">+${eur(reste)}</i>`:su.paye?`<i class="ok">Payé</i>`:`<i>À payer</i>`}</span></summary>
         <ul class="rm-l">${l.map(c=>`<li><span class="rm-a">${esc(article(c.article_id)?.nom||"article retiré")}${c.taille?`<em>${esc(c.taille)}</em>`:""}</span>${pas(c)}<span class="rm-p">${eur(prixL(c))}</span><button class="x-mini" data-delligne="${c.id}" aria-label="Tout retirer : ${esc(libLigne(c))}">✕</button></li>`).join("")}</ul>
@@ -1624,8 +1581,7 @@ function formPourMembre(){
   const ms=S.complets.filter(x=>x.actif).sort((a,b)=>nomComplet(a.id).localeCompare(nomComplet(b.id))),arts=(S.articles||[]);if(!arts.length)return "";
   const m0=pourMembre.m&&ms.some(x=>x.id===pourMembre.m)?pourMembre.m:ms[0]?.id,a0=pourMembre.a&&article(pourMembre.a)?pourMembre.a:arts[0].id;
   return `<div class="pour" id="pour"><span class="sect">Commander pour un membre</span>
-    <span class="hint">Pour un membre sans e-mail ou qui commande de vive voix. Marche aussi quand les commandes sont fermées.</span>
-    <div class="grid2"><label for="cb-m">Membre<select id="cb-m">${ms.map(x=>`<option value="${x.id}"${x.id===m0?" selected":""}>${esc(nomComplet(x.id))}${x.user_id?"":x.email?" · jamais connecté":" · sans e-mail"}</option>`).join("")}</select></label>
+    <div class="grid2"><label for="cb-m">Membre<select id="cb-m">${ms.map(x=>`<option value="${x.id}"${x.id===m0?" selected":""}>${esc(nomComplet(x.id))}${x.user_id?"":x.email?" | jamais connecté":" | sans e-mail"}</option>`).join("")}</select></label>
       <label for="cb-a">Article<select id="cb-a">${arts.map(a=>`<option value="${a.id}"${a.id===a0?" selected":""}>${esc(a.nom)}</option>`).join("")}</select></label></div>
     <div class="ajout"><select id="cb-t" aria-label="Taille">${optionsTaille(a0,m0)}</select><select id="cb-q" aria-label="Quantité">${[1,2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join("")}</select><button class="btn pri small" data-pourmembre>Ajouter</button></div></div>`;
 }
@@ -1656,7 +1612,7 @@ async function fixerSexe(mid,sx){
 }
 function texteRecap(){
   const {lignes,ids}=recapCommande(),b=S.boutique||{};
-  return [`${b.titre||"Commande"} · ${CLUB}`,"",...groupesACommander(lignes).flatMap(g=>[`${g.a?.nom||"?"} : ${g.q} au total`,...g.sx.flatMap(h=>[`  ${SEXE[h.sx]||"Sexe ?"} : ${h.q}`,...h.l.map(x=>`    ${x.t?"taille "+x.t:"sans taille"} : ${x.q}`)]),""]),"",`Total : ${(S.commandes||[]).reduce((t,c)=>t+c.quantite,0)} pièces`,"","Détail par membre :",...ids.map(i=>`${nomComplet(i)} (${SEXE[S.profils[i]?.sexe]||"sexe ?"}) : ${lignesDe(i).map(libLigne).join(", ")}`)].join("\n");
+  return [`${b.titre||"Commande"} | ${CLUB}`,"",...groupesACommander(lignes).flatMap(g=>[`${g.a?.nom||"?"} : ${g.q} au total`,...g.sx.flatMap(h=>[`  ${SEXE[h.sx]||"Sexe ?"} : ${h.q}`,...h.l.map(x=>`    ${x.t?"taille "+x.t:"sans taille"} : ${x.q}`)]),""]),"",`Total : ${(S.commandes||[]).reduce((t,c)=>t+c.quantite,0)} pièces`,"","Détail par membre :",...ids.map(i=>`${nomComplet(i)} (${SEXE[S.profils[i]?.sexe]||"sexe ?"}) : ${lignesDe(i).map(libLigne).join(", ")}`)].join("\n");
 }
 // Étapes d'une commande ; l'étape en cours se déduit des réglages et du suivi du membre
 function etapeBoutique(){
@@ -1728,7 +1684,7 @@ function reglagesBoutique(){
     <label for="bq-dx">Texte (facultatif)<textarea id="bq-dx" name="designs_texte" rows="2" placeholder="Maquettes validées par le bureau, couleurs définitives…">${esc(b.designs_texte)}</textarea></label>
     <div class="vignettes" id="vign"></div>
     <label for="bq-d">Ajouter des visuels<input id="bq-d" type="file" accept="image/*" multiple></label>
-    <span class="hint">★ = visuel affiché en premier · ✕ = retirer. Le bureau voit l'encadré même masqué.</span>
+    <span class="hint">★ = visuel affiché en premier | ✕ = retirer. Le bureau voit l'encadré même masqué.</span>
     <label for="bq-g">${b.guide?`Remplacer le guide des tailles (actuel : ${esc(b.guide_nom||"PDF")})`:"Guide des tailles (PDF)"}<input id="bq-g" type="file" accept="application/pdf,image/*"></label>
     ${b.guide?`<label class="check" for="bq-gx"><input id="bq-gx" type="checkbox" name="retirer_guide"> Retirer le guide actuel</label>`:""}
     <span class="hint">Une ligne par info (Titulaire : …, IBAN : …, BIC : …) : chaque ligne aura son bouton Copier. Le RIB n'est affiché qu'aux membres connectés qui ont une commande à payer ; il n'est jamais dans le code public du site.</span>
@@ -1763,7 +1719,7 @@ function formArticle(a={}){
     <label for="a-d">Description<textarea id="a-d" name="description" rows="3" placeholder="Coupe, tissu, guide des tailles…">${esc(a.description)}</textarea></label>
     <span class="sect" style="padding:0">Photos</span><div class="vignettes" id="vign"></div>
     <div class="grid2"><label for="a-f">Ajouter des photos<input id="a-f" type="file" accept="image/*" multiple></label><label for="a-o">Ordre d'affichage<input id="a-o" name="ordre" type="number" value="${a.ordre??(S.articles||[]).length+1}"></label></div>
-    <span class="hint">★ = photo affichée en premier · ✕ = retirer. Plusieurs photos possibles (face, dos, détail…).</span>
+    <span class="hint">★ = photo affichée en premier | ✕ = retirer. Plusieurs photos possibles (face, dos, détail…).</span>
     <label class="check" for="a-a"><input id="a-a" type="checkbox" name="actif"${a.actif===false?"":" checked"}> Visible par les membres</label>
     <div class="row">${ed?`<button type="button" class="btn del" id="a-del">Supprimer</button>`:"<span></span>"}<span style="display:flex;gap:8px"><button type="button" class="btn sec" data-close>Annuler</button><button class="btn pri" id="a-ok">Enregistrer</button></span></div></form>`);
   VG={ordre:photosArticle(a).map(p=>({p,off:false}))};majVignettes();
@@ -1783,7 +1739,7 @@ function formArticle(a={}){
 
 
 // #####################################################################
-// SECTION 11 · PROFIL ET BUREAU
+// SECTION 11 | PROFIL ET BUREAU
 // #####################################################################
 // ================= Profil, liens utiles, bureau =================
 const etatFed=(id,fed,long)=>{const p=S.profils[id]||{},doc=(S.docs[id]||[]).some(d=>d.type===CLE_FED[fed]);
@@ -1816,9 +1772,8 @@ function formLien(id){
     occupe(b,false);if(error)return erreur(error,"Lien");fermer();toast("Lien enregistré");recharger()};
 }
 function renderNotes(){
-  return `<article class="card"><div class="row"><h2>Notes du bureau</h2><span class="role">bureau</span></div>
-    <span class="hint">Invisibles pour les membres.</span>
-    <div>${S.notes.map(n=>`<div class="note" data-note="${n.id}" role="button" tabindex="0"><b>${esc(n.titre)}</b>${n.texte?`<p>${esc(n.texte)}</p>`:""}<small>${esc(prenom(n.auteur_id))} · ${quand(n.maj_le)}</small></div>`).join("")||`<span class="hint">Aucune note.</span>`}</div>
+  return `<article class="card notes-b"><div class="row"><h2>Notes du bureau</h2><span class="role">bureau</span></div>
+    <div>${S.notes.map(n=>`<div class="note" data-note="${n.id}" role="button" tabindex="0"><b>${esc(n.titre)}</b>${n.texte?`<p>${esc(n.texte)}</p>`:""}<small>${esc(prenom(n.auteur_id))} | ${quand(n.maj_le)}</small></div>`).join("")||`<span class="hint">Aucune note.</span>`}</div>
     <button class="btn sec" data-note="nouveau">+ Nouvelle note</button></article>`;
 }
 function formNote(id){
@@ -1842,12 +1797,12 @@ function renderProfil(){
     ${!l.length||cle==="autre"?`<label class="file empty-f" for="d-${cle}"><div class="ic">+</div><div class="nm"><b>Ajouter un fichier</b><span>PDF ou photo, 10 Mo max</span></div><input id="d-${cle}" type="file" accept=".pdf,image/*" data-doc="${cle}" hidden></label>`:""}</div>`};
   const anciens=mesDocs.filter(d=>d.type==="licence");
   const stat=(S.moi.licences||[]);
-  $("#profil").innerHTML=`
+  $("#profil").innerHTML=`${bureau()?renderNotes():""}
   <article class="card">
     <div class="photo-row">${avatar(m.id,"l")}<div style="display:grid;gap:6px;justify-items:start">
       <h2>${esc(m.prenom)} ${esc(p.nom||"")}</h2>
       <div class="row" style="justify-content:flex-start;gap:6px"><label class="btn sec small" for="p-photo" style="cursor:pointer;color:var(--ink);font-size:14px">${p.photo?"Changer la photo":"Ajouter une photo"}<input id="p-photo" type="file" accept="image/*" hidden></label>${p.photo?`<button class="btn sec small" id="p-nophoto">Retirer</button>`:""}</div></div></div>
-    <span class="hint">Connecté avec ${esc(m.email)}${m.role==="bureau"?" · membre du bureau":""}</span>
+    <span class="hint">Connecté avec ${esc(m.email)}${m.role==="bureau"?" | membre du bureau":""}</span>
     <div style="display:grid;gap:6px"><span class="sect">Statut au club</span>${stat.length?`<div class="statut">${stat.map(l=>`<span class="${l==="Adhérent"?"adh":""}">${l==="Adhérent"?"Adhérent":"Licencié "+esc(l)}</span>`).join("")}${S.moi.licences_saison?`<span class="adh">Saison ${esc(S.moi.licences_saison)}</span>`:""}</div>`:`<span class="hint">Pas encore renseigné par le bureau.</span>`}</div>
     <form id="fp" style="display:grid;gap:10px">
       <div class="grid2"><label for="p-pre">Prénom<input id="p-pre" name="prenom" required maxlength="40" value="${esc(m.prenom)}" autocomplete="given-name"></label><label for="p-nom">Nom<input id="p-nom" name="nom" value="${esc(p.nom)}" autocomplete="family-name"></label></div>
@@ -1873,14 +1828,13 @@ function renderProfil(){
     ${anciens.length?`<div style="display:grid;gap:6px"><span class="sect">Licence (ancien envoi)</span>${anciens.map(d=>fichierHTML(d.nom,taille(d.taille),`<button class="btn sec small" data-doc-open="${d.id}">Ouvrir</button><button class="btn del small" data-deldoc="${d.id}" aria-label="Retirer">✕</button>`)).join("")}</div>`:""}
   </article>
   ${renderLiens()}
-  ${bureau()?renderNotes()+`<article class="card"><h2>Membres du club</h2><span class="hint">Réservé au bureau. Touche un membre pour voir sa fiche, ses documents et sa note.</span>
-    <div class="tw"><table><thead><tr><th>Membre</th><th>Sexe</th><th>Statut</th><th>Image</th>${COLS_DOCS.map(f=>`<th>${f}</th>`).join("")}</tr></thead><tbody>${S.complets.map(x=>`<tr data-voirmembre="${x.id}" style="cursor:pointer" class="${x.actif?"":"off"}"><td><span class="cell-m">${avatar(x.id,"s")}<span>${esc(prenom(x.id))}${x.role==="bureau"?` <span class="role">bureau</span>`:""}${!x.actif?` <span class="hint">· retiré</span>`:x.user_id?"":x.email?` <span class="hint">· jamais connecté</span>`:` <span class="hint">· sans e-mail</span>`}</span></span></td><td>${S.profils[x.id]?.sexe?SEXE[S.profils[x.id].sexe]:'<button class="sx-q" data-sexe-rapide="'+x.id+'" title="Renseigner">?</button>'}</td><td>${(x.licences||[]).length?`<div class="statut">${x.licences.map(l=>`<span class="${l==="Adhérent"?"adh":""}">${l==="Adhérent"?"Adh.":esc(l)}</span>`).join("")}</div>`:'<span class="status ko">?</span>'}</td><td>${etatDroit(x.id)}</td>${COLS_DOCS.map(f=>`<td>${etatFed(x.id,f)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <span class="hint">Statut : renseigné par le bureau dans la fiche du membre. Image : ✓ accepté · ✗ refusé · ? sans réponse. Documents : ✓ déposé · ! licence cochée mais pas déposée · – rien.</span>
+  ${bureau()?`<article class="card"><h2>Membres du club</h2>
+    <div class="tw"><table><thead><tr><th>Membre</th><th>Sexe</th><th>Statut</th><th>Image</th>${COLS_DOCS.map(f=>`<th>${f}</th>`).join("")}</tr></thead><tbody>${S.complets.map(x=>`<tr data-voirmembre="${x.id}" style="cursor:pointer" class="${x.actif?"":"off"}"><td><span class="cell-m">${avatar(x.id,"s")}<span>${esc(prenom(x.id))}${x.role==="bureau"?` <span class="role">bureau</span>`:""}${!x.actif?` <span class="hint">| retiré</span>`:x.user_id?"":x.email?` <span class="hint">| jamais connecté</span>`:` <span class="hint">| sans e-mail</span>`}</span></span></td><td>${S.profils[x.id]?.sexe?S.profils[x.id].sexe:'<button class="sx-q" data-sexe-rapide="'+x.id+'" title="Renseigner">?</button>'}</td><td>${(x.licences||[]).length?`<div class="statut">${x.licences.map(l=>`<span class="${l==="Adhérent"?"adh":""}">${l==="Adhérent"?"Adh.":esc(l)}</span>`).join("")}</div>`:'<span class="status ko">?</span>'}</td><td>${etatDroit(x.id)}</td>${COLS_DOCS.map(f=>`<td>${etatFed(x.id,f)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     <form id="finv" style="display:grid;gap:10px"><span class="sect">Ajouter un membre</span>
       <div class="grid2"><label for="i-p">Prénom<input id="i-p" name="prenom" required maxlength="40"></label><label for="i-r">Rôle<select id="i-r" name="role"><option value="membre">Membre</option><option value="bureau">Bureau</option></select></label></div>
       <label for="i-e">E-mail <span class="hint">(laisser vide pour un membre sans e-mail)</span><input id="i-e" name="email" type="email" placeholder="prenom@exemple.fr"></label>
       <button class="btn pri" id="i-ok">Ajouter au club</button></form>
-    <div class="row"><span class="hint" style="flex:1">Envoie ensuite le lien de l'app au nouveau membre : il se connecte avec cet e-mail.</span><button class="btn sec small" data-copier="${esc(location.origin+location.pathname)}">Copier le lien</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn sec small" data-copier="${esc(location.origin+location.pathname)}">Copier le lien</button></div>
   </article>`:""}
   ${bureau()?`<button class="btn sec" data-mail-membres>Écrire aux membres</button>`:""}
   ${bureauReel()&&!vueMembre?`<button class="btn sec" data-vue-membre>Voir l'app comme un membre</button>`:""}
@@ -1955,7 +1909,7 @@ function ecrireMembres(){
     occupe(b,true);const {error}=await sb.from("envois_libres").insert({sujet:$("#ml-s").value.trim(),message:$("#ml-t").value,destinataires:[...sel],demande_par:me()});occupe(b,false);delete b.dataset.ok;b.textContent="Envoyer";
     if(error)return erreur(error,/envois_libres|relation/i.test(error.message)?"Lance messages-bureau.sql dans Supabase":"Envoi");toast("Message enregistré : il part dans les 15 minutes",4000);histo()};
   const histo=async()=>{const r=await sb.from("envois_libres").select("*").order("id",{ascending:false}),data=(r.data||[]).slice(0,5);const z=$("#ml-h");if(!z||!data.length)return;const St={en_attente:"⏳ en attente",envoye:"✓ envoyé",erreur:"⚠ erreur"};
-    z.innerHTML=`<span class="sect" style="padding:0">Derniers messages</span>${data.map(x=>`<div class="hint">${esc(x.sujet)} · ${(x.destinataires||[]).length} dest. · ${St[x.statut||"en_attente"]||esc(x.statut)}${x.nb!=null?` (${x.nb})`:""}</div>`).join("")}`};histo();
+    z.innerHTML=`<span class="sect" style="padding:0">Derniers messages</span>${data.map(x=>`<div class="hint">${esc(x.sujet)} | ${(x.destinataires||[]).length} dest. | ${St[x.statut||"en_attente"]||esc(x.statut)}${x.nb!=null?` (${x.nb})`:""}</div>`).join("")}`};histo();
 }
 function voirMembre(id){
   const m=S.complets.find(x=>x.id==id);if(!m)return;const p=S.profils[id]||{},docs=S.docs[id]||[],note=S.notesM[id]?.note||"";
@@ -1967,8 +1921,8 @@ function voirMembre(id){
       <div class="grid2"><label for="g-sx">Sexe (coupe des tenues)<select id="g-sx" name="sexe"><option value=""${!p.sexe?" selected":""}>—</option><option value="H"${p.sexe==="H"?" selected":""}>Homme</option><option value="F"${p.sexe==="F"?" selected":""}>Femme</option></select></label><span></span></div>
       <div class="grid2"><label for="g-tm">Taille maillot<select id="g-tm" name="taille_maillot">${TAILLES.map(t=>`<option${t===(p.taille_maillot||"")?" selected":""}>${t}</option>`).join("")}</select></label><label for="g-tc">Taille cuissard<select id="g-tc" name="taille_cuissard">${TAILLES.map(t=>`<option${t===(p.taille_cuissard||"")?" selected":""}>${t}</option>`).join("")}</select></label></div>
       <button class="btn sec" id="g-ok">Enregistrer</button></form>`:""}
-    <dl class="facts">${COLS_DOCS.map(f=>`<dt>${f}</dt><dd>${etatFed(id,f,true)}</dd>`).join("")}<dt>Tél.</dt><dd>${esc(p.tel||"–")}</dd><dt>Urgence</dt><dd>${esc(p.urgence||"–")}</dd><dt>Tailles</dt><dd>Maillot ${esc(p.taille_maillot||"–")} · cuissard ${esc(p.taille_cuissard||"–")}</dd><dt>Rappels</dt><dd>${p.rappels===false?"désactivés":"activés"}</dd></dl>
-    ${docs.map(d=>fichierHTML(d.nom,(NOM_DOC[d.type]||"")+" · "+taille(d.taille),`<button class="btn sec small" data-doc-open="${d.id}">Ouvrir</button>`)).join("")||`<span class="hint">Aucun document déposé.</span>`}
+    <dl class="facts">${COLS_DOCS.map(f=>`<dt>${f}</dt><dd>${etatFed(id,f,true)}</dd>`).join("")}<dt>Tél.</dt><dd>${esc(p.tel||"–")}</dd><dt>Urgence</dt><dd>${esc(p.urgence||"–")}</dd><dt>Tailles</dt><dd>Maillot ${esc(p.taille_maillot||"–")} | cuissard ${esc(p.taille_cuissard||"–")}</dd><dt>Rappels</dt><dd>${p.rappels===false?"désactivés":"activés"}</dd></dl>
+    ${docs.map(d=>fichierHTML(d.nom,(NOM_DOC[d.type]||"")+" | "+taille(d.taille),`<button class="btn sec small" data-doc-open="${d.id}">Ouvrir</button>`)).join("")||`<span class="hint">Aucun document déposé.</span>`}
     ${bureau()?`<div class="droit"><span class="sect" style="padding:0">Sexe (coupe des tenues)</span>
       <div class="seg s3" role="radiogroup" aria-label="Sexe">${[["H","Homme"],["F","Femme"],["","Non renseigné"]].map(([v,l])=>`<label class="segr"><input type="radio" name="ms-sx" value="${v}" data-fixsexe="${id}"${(p.sexe||"")===v?" checked":""}><span>${l}</span></label>`).join("")}</div></div>`:""}
     <div class="droit"><span class="sect" style="padding:0">Statut au club</span>
@@ -2000,7 +1954,7 @@ function voirMembre(id){
 
 
 // #####################################################################
-// SECTION 12 · DROIT À L'IMAGE ET GUIDE
+// SECTION 12 | DROIT À L'IMAGE ET GUIDE
 // #####################################################################
 // ================= Droit à l'image =================
 const TEXTE_DROIT=`J'autorise ${CLUB} à utiliser les photos et vidéos sur lesquelles j'apparais, prises lors des sorties, courses et évènements du club, pour sa communication (app, site, réseaux sociaux, affiches, presse locale), sans contrepartie. Je peux changer d'avis à tout moment dans mon profil.`;
@@ -2070,7 +2024,7 @@ function guideApp(){
 
 
 // #####################################################################
-// SECTION 13 · PARTENAIRES
+// SECTION 13 | PARTENAIRES
 // #####################################################################
 // ================= Partenaires =================
 function renderPartenaires(){
@@ -2170,7 +2124,7 @@ async function retirerPartenaire(id){
 
 
 // #####################################################################
-// SECTION 14 · RENDU GÉNÉRAL ET CLICS
+// SECTION 14 | RENDU GÉNÉRAL ET CLICS
 // #####################################################################
 // ================= Thème clair / sombre =================
 const LUNE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
@@ -2232,6 +2186,7 @@ document.addEventListener("click",e=>{
   if(c("[data-close]"))return fermer();
   const nv=c("[data-v]");if(nv&&!c(".sheet")){vue=nv.dataset.v;fermer();render();scrollTo(0,0);return}
   const f=c("[data-f]");if(f){filtre=f.dataset.f;return render()}
+  const mo=c("[data-mois]");if(mo){const k=mo.dataset.mois;MO[k]=!moisOuvert(k);return render()}
   const an=c("[data-annee]");if(an){anneeRes=an.dataset.annee;return render()}
   const po=c("[data-portee]");if(po){porteeRes=po.dataset.portee;return render()}
   const ms=c("[data-modsondage]");if(ms)return formSondage(S.sondages.find(x=>x.id==ms.dataset.modsondage));
@@ -2288,7 +2243,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 
 // #####################################################################
-// SECTION 15 · DÉMARRAGE
+// SECTION 15 | DÉMARRAGE
 // #####################################################################
 // ================= Démarrage =================
 (async()=>{

@@ -421,3 +421,18 @@ td.chk{text-align:center}td.chk input{width:20px;height:20px}
 .chargement{min-height:100vh;display:grid;place-items:center;font-family:var(--display);font-size:20px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--on-ink);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;z-index:30;max-width:90%;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Mois repliables (Agenda, Résultats) : triangle rouge vers le bas pour déplier */
+.mois{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:10px 2px 4px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:14px;color:var(--muted);text-align:left;cursor:pointer;min-height:40px}
+.mois[aria-expanded="true"]{color:var(--ink)}
+.mois small{font:600 11px var(--mono);letter-spacing:0;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.mois i{margin-left:auto;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--red);transition:transform .2s}
+.mois[aria-expanded="true"] i{transform:rotate(180deg)}
+.chips button small{font-size:12px;opacity:.6;margin-left:2px}
+/* Notes du bureau en tête du profil, en rouge */
+.notes-b{border:2px solid var(--red);background:var(--red-soft)}.notes-b h2{color:var(--red)}
+/* Bilan individuel : 5 cases */
+.tiles.t5{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:480px){.tiles.t5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Tableau des membres : nom sur une ligne */
+.tw .cell-m{white-space:nowrap}
+/* Partenaires : cases deux fois moins hautes */
+.plogo{aspect-ratio:3/1}.plogo.l2{aspect-ratio:6.2/1}.plogo.l3{aspect-ratio:9.4/1}
