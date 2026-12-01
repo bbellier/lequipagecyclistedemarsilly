@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="fond" aria-hidden="true"></div>
@@ -34,11 +34,10 @@
 <!-- Application -->
 <div class="wrap" id="app" hidden>
   <div class="apercu-m" id="apercu-m" hidden><span>Aperçu membre</span><button data-vue-membre type="button">Quitter l'aperçu</button></div>
-  <div class="apercu-m ed" id="edition-m" hidden><span>Mode édition : touche un texte pour le modifier (barre du bas : l'icône change d'onglet)</span><button data-edition type="button">Terminer</button></div>
   <header class="brand">
     <div class="brand-l"><img class="logo-n" src="img/logo-noir.png" alt=""><img class="logo-b" src="img/logo-blanc.png" alt="">
-      <div class="brand-t" id="brand-t"><b>L'Équipage Cycliste</b><span>de Marsilly</span></div></div>
-    <div class="brand-r"><button class="btn-guide" data-edition id="btn-ed" type="button" aria-label="Modifier les textes" title="Modifier les textes" hidden>✎</button><button class="btn-guide" data-guide-app type="button" aria-label="Guide de l'app" title="Guide de l'app">?</button><button class="theme" data-theme-btn type="button"></button><button class="user" id="user" data-v="profil" aria-label="Mon profil"></button></div>
+      <div class="brand-t"><b>L'Équipage Cycliste</b><span>de Marsilly</span></div></div>
+    <div class="brand-r"><button class="btn-guide" data-guide-app type="button" aria-label="Guide de l'app" title="Guide de l'app">?</button><button class="theme" data-theme-btn type="button"></button><button class="user" id="user" data-v="profil" aria-label="Mon profil"></button></div>
   </header>
   <section id="v-agenda">
     <div class="bar">
@@ -57,33 +56,18 @@
 </div>
 <button class="fab" id="fab" hidden></button>
 <nav class="nav" id="nav" hidden><div role="tablist">
-  <button data-v="agenda" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lb" data-lb="agenda">Agenda</span></button>
-  <button data-v="resultats" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4"/></svg><span class="lb" data-lb="resultats">Résultats</span></button>
-  <button data-v="sondages" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb" data-lb="sondages">Sondages</span></button>
-  <button data-v="boutique" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="lb" data-lb="boutique">Boutique</span></button>
-  <button data-v="coach" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V11M12 20V6M18 20v-6"/><circle cx="6" cy="8" r="2"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="18" cy="11" r="2"/></svg><span class="lb" data-lb="coach">Coach</span></button>
-  <button data-v="entrainement" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M5 19l5-7 4 4 5-9"/><path d="M15 7h4v4"/></svg><span class="lb" data-lb="entrainement">Entraîn.</span></button>
-  <button data-v="profil" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="lb" data-lb="profil">Profil</span></button>
+  <button data-v="agenda" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-v="resultats" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4"/></svg>Résultats</button>
+  <button data-v="sondages" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Sondages</button>
+  <button data-v="boutique" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Boutique</button>
+  <button data-v="coach" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V11M12 20V6M18 20v-6"/><circle cx="6" cy="8" r="2"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="18" cy="11" r="2"/></svg>Coach</button>
+  <button data-v="entrainement" aria-selected="false" hidden><svg viewBox="0 0 24 24"><path d="M5 19l5-7 4 4 5-9"/><path d="M15 7h4v4"/></svg>Entraîn.</button>
+  <button data-v="profil" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
 </div></nav>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script>/* Aperçu avec données fictives : ajouter ?demo à l'adresse */document.write('<script src="'+(/[?&]demo\b/.test(location.search)?"js/lib/mock-supabase.js":"js/lib/supabase.js")+'"><\/script>')</script>
-<script src="js/entrainement.js"></script>
-<script src="js/01-config.js"></script>
-<script src="js/02-outils.js"></script>
-<script src="js/03-contenus.js"></script>
-<script src="js/04-donnees.js"></script>
-<script src="js/05-connexion.js"></script>
-<script src="js/06-cartes.js"></script>
-<script src="js/07-agenda.js"></script>
-<script src="js/08-resultats.js"></script>
-<script src="js/09-sondages.js"></script>
-<script src="js/10-boutique.js"></script>
-<script src="js/11-profil.js"></script>
-<script src="js/12-guide.js"></script>
-<script src="js/13-partenaires.js"></script>
-<script src="js/14-rendu.js"></script>
-<script src="js/15-demarrage.js"></script>
+<script>/* Aperçu avec données fictives : ajouter ?demo à l'adresse */document.write('<script src="'+(/[?&]demo\b/.test(location.search)?"demo.js":"supabase.js")+'"><\/script>')</script>
+<script src="app.js"></script>
 </body>
 </html>
