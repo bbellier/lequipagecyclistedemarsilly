@@ -482,3 +482,8 @@ td.chk{text-align:center}td.chk input{width:20px;height:20px}
 .en-dem-l summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.en-dem-l summary::-webkit-details-marker{display:none}
 .en-dem-l summary::after{content:"";border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--red)}.en-dem-l[open] summary::after{transform:rotate(180deg)}
 .en-dem-l summary .pill{margin-left:auto}
+/* Séance type construite, zones cardio, indicateurs avec test, zone de suppression */
+.md-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 10px}.md-st label{display:grid;gap:3px;font-size:13px;color:var(--muted)}.md-st .md-in input{width:64px}
+.md-z{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;font-size:14px}.md-z b{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}.md-z .md-in input{width:54px}
+.en-ind{display:flex;align-items:center;gap:6px}.en-ind .en-i{width:24px;height:24px;min-width:24px;font-size:12px}
+.en-danger{border-color:var(--red)}.en-danger h2{color:var(--red)}

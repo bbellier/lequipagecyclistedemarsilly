@@ -27,7 +27,7 @@
 // =====================================================================
 const SUPABASE_URL = "https://dmhuhkgnrxgxqxgxqxkf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_H07oICbFso7EE1EIz8BgjQ_6Pgzm4xo";   // clé publique, faite pour être visible
-const VERSION = "2026-12-01g";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
+const VERSION = "2026-12-01h";   // affichée en bas du profil : permet de vérifier que la dernière version est en ligne
 const CLUB = "L'Équipage Cycliste de Marsilly";
 
 const configOK = !SUPABASE_URL.includes("A_REMPLACER") && !SUPABASE_KEY.includes("A_REMPLACER");
@@ -238,12 +238,20 @@ const CFG0={xpBase:5,xpDiv:10,xpWeek:30,xpHab:5,orangeUp:2,bonusDown:2,fatOrange
   citations:["Le plus dur, c'est de lacer ses chaussures. Après, tu es déjà en route.","Une séance faite vaut mieux qu'une séance parfaite.","Lentement aujourd'hui, c'est vite le jour J.","La régularité bat le talent quand le talent ne s'entraîne pas.","Tu n'as pas besoin d'envie, juste de commencer. L'envie arrive en chemin.","Chaque kilomètre d'aujourd'hui est un kilomètre de moins à craindre le jour de la course.","Fatigué ? Fais-la courte. Pas motivé ? Fais-la quand même.","Le corps progresse pendant le repos, le mental pendant l'effort.","Personne ne regrette une sortie, tout le monde regrette celle qu'il a sautée.","Petit pas, grande saison.","Respire, souris, pédale.","Le vent de face d'aujourd'hui, c'est la force de demain.","Sois fière de la séance, pas seulement du chrono.","On ne monte pas la montagne d'un coup : on enchaîne les virages.","L'équipage avance ensemble : une séance de plus pour toi, une victoire de plus pour le club."]};
 // Modèle de prépa : chaque nombre utilisé par le générateur de plan (modifiable dans Coach › Modèle de prépa)
 CFG0.m={vol:{deb:60,int:68,conf:75},pic:105,recupN:4,recupPct:70,spec:35,taper1:75,taperFin:55,taperSeul:60,qual:20,longC:32,longV:50,
-  tri:{N:20,V:50,CAP:30},pf:5,midi:60,renfo:30,maxSes:{deb:4,int:5,conf:6},vise:50,minD:{CAP:30,V:60,N:30},vmaEF:70,vma5k:93};
+  tri:{N:20,V:50,CAP:30},pf:5,midi:60,renfo:30,maxSes:{deb:4,int:5,conf:6},vise:50,minD:{CAP:30,V:60,N:30},vmaEF:70,vma5k:93,
+  zfc:{souple:[65,75],EF:[75,85],tempo:[86,92],seuil:[93,100],"allure course":[88,95],vite:[100,106]},zfcm:{souple:[60,68],EF:[68,78],tempo:[80,86],seuil:[87,92],"allure course":[82,90],vite:[92,100]}};
 // Séances de qualité par phase : [Base, Base 2, Spécifique, Affûtage]
 CFG0.q={CAP:["dont 6×(1' vite / 1' lent)","dont 3×8' seuil","dont 3×12' allure course","dont 3×5' allure course"],V:["dont 3×10' tempo","dont 3×12' seuil","dont 2×20' allure course","dont 3×8' allure course"],N:["éducatifs + 8×100","5×300","4×400 allure course","4×100 allure course"]};
 // Bibliothèque de séances types (calendrier, qualité), indicateurs des athlètes, 3 dernières séances avant l'objectif, messages personnalisés
 CFG0.types=[["Footing facile","CAP",45,"EF"],["Sortie longue course","CAP",90,"EF",1],["Fractionné court","CAP",50,"dont 6×(1' vite / 1' lent)"],["Seuil course","CAP",55,"dont 3×8' seuil"],["Allure course","CAP",60,"dont 3×12' allure course"],["Vélo facile","V",90,"EF"],["Sortie longue vélo","V",180,"EF",1],["Home trainer seuil","HT",60,"dont 3×12' seuil"],["Natation technique","N",45,"éducatifs + 8×100"],["Natation seuil","N",45,"5×300"],["Renfo","Renfo",30,"+ gainage"],["Enchaînement","V",90,"EF + CAP 20' enchaînée",1]].map(([nom,s,d,c,cle])=>({nom,s,d,c,cle:!!cle}));
-CFG0.ind=[["fcmax","FC max","bpm","Test d'effort ou plus haute FC vue en course"],["fcseuil","FC au seuil","bpm","FC moyenne sur 30 min à fond"],["ftp","FTP vélo","W","Puissance moyenne sur 20 min × 0,95"],["pma","PMA vélo","W","Test de rampe"],["css","CSS natation","min/100 m","400 m + 200 m à fond"]].map(([id,nom,u,aide])=>({id,nom,u,aide}));
+CFG0.ind=[["vma","VMA","km/h","Demi-Cooper : après 20 min d'échauffement, cours 6 min le plus loin possible (sur piste si possible). VMA (km/h) = distance en mètres ÷ 100. Exemple : 1 500 m → 15 km/h."],
+  ["fcmax","FC max","bpm","Après 20 min d'échauffement, 3 min en côte en accélérant jusqu'à être à fond. La FC la plus haute affichée est ta FC max. À défaut : la plus haute FC vue en course."],
+  ["fcseuil","FC seuil course","bpm","Après 20 min d'échauffement, 30 min seul, à fond mais régulier. FC moyenne des 20 dernières minutes = FC seuil."],
+  ["fcseuilv","FC seuil vélo","bpm","Sur home trainer ou route plate, après 20 min d'échauffement : 20 min à fond, régulier. FC moyenne des 20 min = FC seuil vélo (souvent 5 à 10 bpm sous celle de la course). Pas besoin de capteur de puissance."],
+  ["css","CSS natation","min/100 m","Après échauffement : 400 m à fond, récup 5 min, 200 m à fond. CSS (par 100 m) = (temps du 400 − temps du 200) ÷ 2. Exemple : 7:20 et 3:30 → 1:55 /100 m."],
+  ["obj","Rythme d'objectif","min/km ou km/h","Le rythme visé le jour de l'objectif : min/km en course, km/h à vélo. Remplace le calcul automatique du rythme d'objectif."]].map(([id,nom,u,aide])=>({id,nom,u,aide}));
+// Clé d'un indicateur dans entrainement_athletes.allures (la VMA garde « vma » : elle sert au calcul des allures)
+const indKey=x=>x.id==="vma"?"vma":"i_"+(x.id||x.nom);
 CFG0.fin=["N 20' + V 30' souples","CAP 25' dont 3×3' allure course","Activation 20'"];CFG0.msg={};
 const REF0=["leg","prot","sun","bar","moon","bed","eau"];   // anciens index → identifiants
 const rid=x=>/^\d+$/.test(String(x))?(CFG.habits[+x]?.id??REF0[+x]):String(x);
@@ -273,7 +281,7 @@ const INFO={goals:"Le principal fixe la fin du plan. Les autres : semaine allég
 // Lexique : chaque terme s'ouvre avec (i)
 const GLO0=[["EF","facile","Tu peux parler sans être essoufflé. C'est la majorité de l'entraînement."],["souple","tranquille","Encore plus facile que facile."],
   ["tempo","rythme soutenu","Tu peux encore dire quelques mots, pas plus."],["seuil","rythme dur","Tu ne peux plus parler. Tenable environ 30 min."],
-  ["allure course","rythme de course","Le rythme prévu le jour de l'objectif."],["vite","vite","Presque à fond, sur un temps court."],
+  ["allure course","rythme d'objectif","Le rythme prévu le jour de l'objectif."],["vite","vite","Presque à fond, sur un temps court."],
   ["×","séries","3×8 min : 3 efforts de 8 min, avec quelques minutes faciles entre chaque."],
   ["HT","vélo d'intérieur","Home trainer ou vélo de salle."],["éducatifs","exercices de technique","Exercices pour nager mieux : jambes seules, un bras après l'autre, respiration…"],
   ["enchaînée","juste après","Tu cours dès la fin du vélo, sans pause."],["Renfo","renfo","Gainage, squats, fentes, pompes. Sans matériel."],
@@ -290,9 +298,9 @@ const MOT=()=>[[/éducatifs/g,lex("éducatifs")],[/continu souple/g,`nage ${lex(
 const parts=t=>String(t||"").split(/ \+ (?=(?:N|V|HT|CAP|Renfo) )/);   // « N 40' : éducatifs + 8×100 » reste une seule partie
 const mots=t=>MOT().reduce((x,[r,n])=>x.replace(r,n),String(t||""));
 const clair=t=>mots(parts(t).map(g=>g.replace(/^N /,"Natation ").replace(/^V /,"Vélo ").replace(/^HT /,"Vélo d'intérieur ").replace(/^CAP /,"Course ")).join(" + ")).replace(/(\d+)'/g,"$1 min").replace(/ : /," | ");
-const ZL=new Proxy({},{get:(o,k)=>lex(k)});   // ZL.seuil → mot affiché (lexique)
+const ZL=new Proxy({},{get:(o,k)=>lex(k)}),ZL0={"allure course":1,souple:1,EF:1,tempo:1,seuil:1,vite:1};   // ZL.seuil → mot affiché (lexique)
 // Repères d'allure (colonne entrainement_athletes.allures)
-const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["vma","Course | VMA (test 6 min)","km/h","15"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
+const ALL=[["v_ef","Vélo | endurance","km/h","27"],["v_max","Vélo | à fond sur 20 km","km/h","33"],["c_ef","Course | endurance","min/km","6:00"],["c_max","Course | à fond sur 5 km","min/km","4:50"],["n_ef","Natation | endurance","min/100 m","2:20"],["n_max","Natation | à fond sur 400 m","min/100 m","1:55"]];
 const mmss=s=>{const m=String(s??"").trim().match(/^(\d+)(?:\s*[:'h,.]\s*(\d{1,2}))?/);return m?+m[1]*60+(+(m[2]||0)):null};
 const fmss=x=>{const r=Math.round(x);return`${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`};
 const TRI={S:[.75,20,5],M:[1.5,40,10],L:[1.9,90,21.1],XL:[3.8,180,42.2]};
@@ -303,8 +311,13 @@ function zones(al,G){al=al||{};const Z={},tri=G?.sport==="tri"?TRI[G.distance]:n
     Z.c={u:"/km",EF:E,souple:E*1.06,tempo:M+.5*(E-M),seuil:M+.2*(E-M),vite:M*.95,"allure course":rc,v:3600/E}}
   E=+String(al.v_ef||"").replace(",",".")||null;M=+String(al.v_max||"").replace(",",".")||null;if(E||M){E??=M/1.22;M??=E*1.22;const d=G?.sport==="bike"?+G.distance||100:tri?tri[1]:100,k=d<=40?.75:d<=90?.5:d<=150?.3:.15;
     Z.v={u:" km/h",EF:E,souple:E*.9,tempo:E+.5*(M-E),seuil:E+.85*(M-E),vite:M*1.08,"allure course":E+k*(M-E),v:E}}
-  E=mmss(al.n_ef);M=mmss(al.n_max);if(E||M){E??=M*1.2;M??=E*.83;Z.n={u:"/100 m",EF:E,souple:E*1.05,tempo:M+.5*(E-M),seuil:M+.25*(E-M),vite:M-3,"allure course":M+(tri&&tri[0]>=1.9?.55:.3)*(E-M),v:6/E*1000}}
+  E=mmss(al.n_ef);M=mmss(al.n_max);const css=mmss(al.i_css);if(css&&!E&&!M){M=css*.97;E=css*1.15}   // CSS → allures natation si non saisies
+  if(E||M){E??=M*1.2;M??=E*.83;Z.n={u:"/100 m",EF:E,souple:E*1.05,tempo:M+.5*(E-M),seuil:M+.25*(E-M),vite:M-3,"allure course":M+(tri&&tri[0]>=1.9?.55:.3)*(E-M),v:6/E*1000}}
+  const ob=al.i_obj,sp=G?.sport==="run"?"c":G?.sport==="bike"?"v":null;if(ob&&sp&&Z[sp]){const v=sp==="v"?+String(ob).replace(",","."):mmss(ob);if(v)Z[sp]["allure course"]=v}   // rythme d'objectif saisi
   return Z}
+// Fréquence cardiaque visée : % de la FC seuil (course ou vélo), sinon % de la FC max (Mon modèle › Règles › Zones cardio)
+function fcZ(al,k,x){al=al||{};if(k==="n")return"";const s=+(k==="v"?al.i_fcseuilv||al.i_fcseuil*.95:al.i_fcseuil)||0,mx=+al.i_fcmax||0,z=s?CFG.m.zfc?.[x]:mx?CFG.m.zfcm?.[x]:null;
+  if(!z)return"";const b=s||mx;return`${Math.round(b*z[0]/100)}–${Math.round(b*z[1]/100)} bpm`}
 const zf=(z,k)=>z.u===" km/h"?`${dec(z[k],z[k]<10?1:0)} km/h`:`${fmss(z[k])}${z.u}`;
 const ZK=["EF","tempo","seuil","allure course"],ZN={c:"Course",v:"Vélo",n:"Natation"};
 const paceH=(al,G)=>{const Z=zones(al,G),k=Object.keys(Z);return k.length?`<div class="en-pace"><span></span>${["EF","seuil","allure course"].map(x=>`<span class="hint">${ZL[x]}</span>`).join("")}${k.map(s=>`<b>${ZN[s]}</b>${["EF","seuil","allure course"].map(x=>`<span>${zf(Z[s],x)}</span>`).join("")}`).join("")}</div>`:`<span class="hint">Renseigne au moins une allure pour voir les repères.</span>`};
@@ -314,13 +327,16 @@ const fmn=m=>m>=60?fm(m):`${m} min`;
 function detailH(s,id){const a=athOf(id),G=mainG(goalsOf(id)),Z=zones(a?.allures,G),t=s.texte,L=[];let km=0;
   if(/OBJECTIF/.test(t))return`<h2 style="text-transform:none">${esc(t.replace("OBJECTIF : ","Objectif : "))}</h2><span class="hint">Le jour J. Échauffe-toi 15 à 20 min, pars prudemment, mange et bois tôt.</span>`;
   parts(t).forEach(g=>{const m=g.match(/^(N|V|HT|CAP|Renfo) (\d+h\d*|\d+')\s*:?\s*(.*)$/);if(!m){L.push(esc(clair(g)));return}const k=DK[m[1]],z=Z[k],d=dur(m[2]),rest=m[3],nm={N:"Natation",V:"Vélo",HT:"Home trainer",CAP:"Course"}[m[1]];
-    if(z)km+=d/60*z.v;const al=x=>z&&z[x]?` <b>≈ ${zf(z,x)}</b>`:"";
+    if(z)km+=d/60*z.v;const al=x=>{const p=z&&z[x]?zf(z,x):"",c=fcZ(a?.allures,k,x);return p||c?` <b>≈ ${[p,c].filter(Boolean).join(" | ")}</b>`:""};
+    const st=rest.match(/^dont (\d+)' (.+?), (?:(\d+)×(\d+)' (.+?) récup (\d+)'|(\d+)' (.+?)), (\d+)' (.+)$/);   // séance construite : échauffement, corps, retour au calme
+    if(st){const ech=+st[1],rac=+st[9],ix=x=>Object.keys(ZL0).find(k2=>x.trim().startsWith(k2))||"EF",dit=x=>ix(x)==="vite"?"vite":"au "+ZL[ix(x)],corps=st[3]?`<b>${st[3]} × ${st[4]} min ${dit(st[5])}</b>${al(ix(st[5]))} avec ${st[6]} min faciles entre chaque`:`<b>${st[7]} min ${dit(st[8])}</b>${al(ix(st[8]))}`;
+      L.push(`${nm} ${fmn(d)} : ${ech} min faciles pour te chauffer${al("EF")}, puis ${corps}, ${rac} min faciles pour finir.`);return}
     const q=rest.match(/(\d+)×\((\d+)' vite \/ (\d+)' lent\)/)||rest.match(/(\d+)×(\d+)'\s*(tempo|seuil|allure course|vite)/),sw=k==="n"&&rest.match(/(\d+)×(\d+)/);
     if(m[1]==="Renfo"){L.push(`Renforcement ${fmn(d)} : 3 tours de gainage 30 s, squats, fentes, pompes.`);return}
     if(sw){const zz=/allure course/.test(rest)?"allure course":/éducatifs/.test(rest)?"tempo":"seuil";L.push(`Natation ${fmn(d)} : 200 m tranquille pour te chauffer${/éducatifs/.test(rest)?", 4×50 m d'exercices de technique":""}, puis <b>${sw[1]}×${sw[2]} m</b> au ${ZL[zz]}${al(zz)} avec 20 s de pause entre chaque, 100 m tranquille pour finir.`);return}
     if(q){const n=+q[1],w=+q[2],x=q[3]&&isNaN(q[3])?q[3]:"vite",r=q[3]&&!isNaN(q[3])?+q[3]:Math.max(1,Math.round(w/2)),blk=n*w+(n-1)*r,free=Math.max(0,d-blk),wu=Math.max(5,Math.round(free*.6/5)*5);
       L.push(`${nm} ${fmn(d)} : ${wu} min faciles pour te chauffer${al("EF")}, puis <b>${n} × ${w} min ${x==="vite"?"vite":"au "+ZL[x]}</b>${al(x)} avec ${r} min faciles entre chaque, ${Math.max(0,d-wu-blk)} min faciles pour finir.`);return}
-    const x=/souple/.test(rest)?"souple":/enchaînée/.test(rest)?"EF":/allure course/.test(rest)?"allure course":"EF";L.push(`${nm} ${fmn(d)} ${x==="allure course"?"au rythme de course":"à rythme "+ZL[x]}${al(x)}${/enchaînée/.test(rest)?", juste après le vélo, sans pause":""}.`)});
+    const x=/souple/.test(rest)?"souple":/enchaînée/.test(rest)?"EF":/allure course/.test(rest)?"allure course":"EF";L.push(`${nm} ${fmn(d)} ${x==="allure course"?"au "+ZL[x]:"à rythme "+ZL[x]}${al(x)}${/enchaînée/.test(rest)?", juste après le vélo, sans pause":""}.`)});
   const lv=s.effort>=8?"maximal":s.effort>=7?"dur":s.effort>=5?"soutenu":"facile";
   return`<span class="sect">${fdl(pd(s.date))}${momentDe(id,s)?" | "+momentDe(id,s):""} | ${disc(t)}${s.cle?" | séance clé":""}</span><h2 style="text-transform:none">${esc(clair(t))}</h2>
   <span class="hint">${fmn(s.duree||0)} | effort visé ${s.effort}/10 (${lv})${km>=1?` | environ ${dec(km,0)} km`:""}</span>
@@ -402,7 +418,8 @@ let D={ath:[],obj:[],off:[],ses:[],res:[],ref:[],dem:[]};
 E.charger=async()=>{if(!sb)return;const t=n=>sb.from(n).select("*").then(r=>r.error?[]:r.data||[],()=>[]);
   const [rg,ath,obj,off,ses,res,ref,dem]=await Promise.all(["reglages_entrainement","entrainement_athletes","objectifs","indisponibilites","seances","ressentis","reflexes_jours","demandes_seances"].map(t));
   CFG=Object.assign(JSON.parse(JSON.stringify(CFG0)),rg[0]?.data||{});const M0=JSON.parse(JSON.stringify(CFG0.m)),m1=CFG.m||{};
-  CFG.m={...M0,...m1};for(const k of ["vol","tri","maxSes","minD"])CFG.m[k]={...M0[k],...(m1[k]||{})};CFG.q={...CFG0.q,...(CFG.q||{})};if(!Array.isArray(CFG.glo))CFG.glo=JSON.parse(JSON.stringify(GLO0));CFG.info=CFG.info||{};CFG.msg=CFG.msg||{};for(const k of ["types","ind","fin"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));appliquerMsg();CFG.habits.forEach((h,i)=>{if(!h.id)h.id=REF0[i]&&!CFG.habits.some(x=>x.id===REF0[i])?REF0[i]:"h"+i+"_"+(h.ic||"x")});
+  CFG.m={...M0,...m1};for(const k of ["vol","tri","maxSes","minD"])CFG.m[k]={...M0[k],...(m1[k]||{})};CFG.q={...CFG0.q,...(CFG.q||{})};if(!Array.isArray(CFG.glo))CFG.glo=JSON.parse(JSON.stringify(GLO0));CFG.info=CFG.info||{};CFG.msg=CFG.msg||{};CFG.glo.forEach(g=>{if(g[0]==="allure course"&&g[1]==="rythme de course")g[1]="rythme d'objectif"});
+  CFG.m.zfc={...M0.zfc,...(m1.zfc||{})};CFG.m.zfcm={...M0.zfcm,...(m1.zfcm||{})};for(const k of ["types","ind","fin"])if(!Array.isArray(CFG[k]))CFG[k]=JSON.parse(JSON.stringify(CFG0[k]));for(const id of ["obj","vma"])if(!CFG.ind.some(x=>x.id===id))CFG.ind.unshift(JSON.parse(JSON.stringify(CFG0.ind.find(x=>x.id===id))));appliquerMsg();CFG.habits.forEach((h,i)=>{if(!h.id)h.id=REF0[i]&&!CFG.habits.some(x=>x.id===REF0[i])?REF0[i]:"h"+i+"_"+(h.ic||"x")});
   ref.forEach(r=>{if(r.ref==null&&r.idx!=null)r.ref=REF0[r.idx]});D={ath,obj,off,ses:ses.sort((a,b)=>a.date.localeCompare(b.date)),res,ref,dem:dem.sort((a,b)=>String(b.cree_le).localeCompare(String(a.cree_le)))};
   if(window.MOCK&&!window.MOCK.enDemo)demo()};
 E.coachVue=()=>!!S.moi?.coach;
@@ -513,13 +530,15 @@ function coachObj(id){const d=C.draft||(C.draft=draftDe(id));
   <label>Niveau</label>${chipsH(LEVEL,v=>d.niveau===v,"data-en-lvl")}
   ${mainG(d.goals).sport==="tri"?`<label>Point faible</label>${chipsH([["Natation","Natation"],["Vélo","Vélo"],["Course à pied","Course"],["Aucun","Aucun"]],v=>d.point_faible===v,"data-en-weak")}`:""}
   <div class="en-ttl"><span class="sect">Repères</span><button class="en-i" data-en-info="allures">?</button></div>
-  <b>Allures (servent à calculer les séances)</b>
+  <b>Allures</b>
   <div class="en-2">${ALL.map(([k,l,u,ph])=>`<label>${l} <span class="hint">(${u})</span><input data-en-al="${k}" value="${esc(d.allures?.[k]??"")}" placeholder="${ph}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div>
   <div class="card" id="en-pace">${paceH(d.allures,mainG(d.goals))}</div>
-  ${(CFG.ind||[]).length?`<b>Indicateurs (tests, repères chroniques)</b><div class="en-2">${CFG.ind.map(x=>`<label>${esc(x.nom)}${x.u?` <span class="hint">(${esc(x.u)})</span>`:""}<input data-en-al="i_${esc(x.id||x.nom)}" value="${esc(d.allures?.["i_"+(x.id||x.nom)]??"")}" placeholder="${esc(x.aide||"")}" autocomplete="off"></label>`).join("")}</div><span class="hint">Liste modifiable dans Mon modèle › Indicateurs.</span>`:""}
+  ${(CFG.ind||[]).length?`<b>Indicateurs</b><div class="en-2">${CFG.ind.map((x,i)=>`<label><span class="en-ind">${esc(x.nom)}${x.u?` <span class="hint">(${esc(x.u)})</span>`:""}${x.aide?`<button type="button" class="en-i" data-en-test="${i}" aria-label="Comment faire le test">?</button>`:""}</span><input data-en-al="${esc(indKey(x))}" value="${esc(d.allures?.[indKey(x)]??"")}" inputmode="decimal" autocomplete="off"></label>`).join("")}</div><span class="hint">Touche ? pour le test à faire. Les allures et FC des séances se calculent depuis ces repères. Liste modifiable dans Mon modèle › Indicateurs.</span>`:""}
   <span class="sect">Réflexes de la semaine (3 maximum)</span>${chipsH(CFG.habits.map(h=>[h.id,h.n]),v=>(d.reflexes||[]).includes(v),"data-en-ref")}
   <div class="card" id="en-sum">${resume(d)}</div>
-  <button class="btn acc" data-en-save>Enregistrer</button><span class="hint">Recalcule les séances à partir de demain.</span>`}
+  <button class="btn acc" data-en-save>Enregistrer</button><span class="hint">Recalcule les séances à partir de demain.</span>
+  ${athOf(C.sel)?`<details class="card en-dem-l en-danger"><summary><h2>Supprimer</h2></summary><span class="hint">Supprimer le plan : toutes ses séances, ressentis et demandes ; le paramétrage reste. Retirer l'athlète : tout, y compris objectifs et paramétrage.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn del" data-en-delplan>Supprimer le plan</button><button type="button" class="btn del" data-en-delath>Retirer l'athlète du suivi</button></div></details>`:""}`}
 function resume(d){const G=mainG(d.goals);if(d.jours.length<3||!G?.date||pd(G.date)<=pd(d.debut))return`<span style="color:var(--red)">3 jours minimum et une date d'objectif après le début.</span>`;
   const w=gen(d,d.goals,d.offs),vol=w.map(x=>x.ses.reduce((a,s)=>a+s.min,0)/60);return`<span class="sect">Aperçu du plan recalculé</span><h2>${w.length} semaines | pic ${dec(Math.max(...vol))} h</h2><span class="hint">${d.goals.length} objectif${d.goals.length>1?"s":""} | ${nbSeances(d)} séances par semaine sur ${d.jours.length} jours dispo | ${w.reduce((a,x)=>a+x.ses.length,0)} séances</span>`}
 function semaines(id){const a=athOf(id),st0=monday(pd(a?.debut||iso(auj()))),W={};sesOf(id).forEach(s=>{const w=Math.floor((pd(s.date)-st0)/6048e5)+1;(W[w]??={w,mon:addD(st0,(w-1)*7),phase:s.phase,ses:[]}).ses.push(s)});return Object.values(W).sort((x,y)=>x.w-y.w)}
@@ -619,7 +638,10 @@ const mdSale=()=>MD&&JSON.stringify(canon(MD))!==JSON.stringify(canon(CFG));
 const avecCfg=(c,f)=>{const sv=CFG;CFG=c;try{return f()}finally{CFG=sv}};   // exécute f avec un autre modèle (brouillon)
 const SPQ={CAP:"Course",V:"Vélo",N:"Natation"},PHQ=["Base","Base 2","Spécifique","Affûtage"];
 const SPT=[["CAP","Course"],["V","Vélo"],["HT","Home trainer"],["N","Natation"],["Renfo","Renfo"],["Autre","Autre"]];
-const txtType=t=>t.s==="Autre"?t.c||t.nom:`${t.s} ${fm(+t.d||0)}${t.s==="N"&&t.c?" :":""}${t.c?" "+t.c:""}`;
+const totType=t=>t.st?(+t.ech||0)+(+t.n>1?+t.n*(+t.w||0)+(+t.n-1)*(+t.r||0):+t.w||0)+(+t.rac||0):+t.d||0;
+const corpsType=t=>t.st?(t.i==="EF"&&!(+t.n>1)?"EF":`dont ${+t.ech||0}' EF, ${+t.n>1?`${+t.n}×${+t.w||0}' ${t.i} récup ${+t.r||0}'`:`${+t.w||0}' ${t.i}`}, ${+t.rac||0}' EF`):t.c;
+const txtType=t=>{const c=corpsType(t);return t.s==="Autre"?c||t.nom:`${t.s} ${fm(totType(t))}${t.s==="N"&&c?" :":""}${c?" "+c:""}`};
+const INT=[["souple","tranquille"],["EF","facile"],["tempo","tempo"],["seuil","seuil"],["allure course","rythme d'objectif"],["vite","vite"]];
 // Réglages chiffrés, groupés par étape du schéma : [chemin, libellé, unité, explication]
 const RG=[["1. Phases",[["m.spec","Part de la phase spécifique","%","Semaines à l'allure de l'objectif, avant l'affûtage"],["m.recupN","Récup toutes les","sem.","Une semaine allégée toutes les N semaines"],["m.recupPct","Volume de la semaine de récup","%","En % de la semaine précédente"],["m.taper1","Affûtage, 1re semaine","%","Objectif long : 2 semaines d'affûtage"],["m.taperFin","Affûtage, dernière semaine","%","La semaine juste avant l'objectif"],["m.taperSeul","Affûtage sur une seule semaine","%","Objectif court"]]],
  ["2. Volume",[["m.vol.deb","Départ débutant","%","1re semaine, en % du temps dispo"],["m.vol.int","Départ intermédiaire","%",""],["m.vol.conf","Départ confirmé","%",""],["m.pic","Pic","%","Volume maximal, en % du temps dispo"]]],
@@ -656,7 +678,9 @@ function secRegles(){const M_=MD.m,tot=M_.tri.N+M_.tri.V+M_.tri.CAP;
     <p><span class="k">4. Répartition.</span> Jour long (max ${M_.longC} % course, ${M_.longV} % vélo), une séance de qualité (${M_.qual} %, onglet Séances), le reste en facile. Minimum ${M_.minD.CAP} / ${M_.minD.V} / ${M_.minD.N} min.</p>
     <p><span class="k">5. Ajustements.</span> Midi ${fm(M_.midi)} max, renfo ${M_.renfo} min. <span class="k">6. Exceptions.</span> Objectifs secondaires allégés, absences retirées.</p></div></details>
   ${tot!==100?`<div class="card md-alerte">Triathlon : natation + vélo + course = ${tot} %. Il faut 100 %.</div>`:""}
-  ${RG.map(([t,l])=>`<div class="card"><h2>${t}</h2>${l.map(r=>ligneNum(...r)).join("")}</div>`).join("")}`}
+  ${RG.map(([t,l])=>`<div class="card"><h2>${t}</h2>${l.map(r=>ligneNum(...r)).join("")}</div>`).join("")}
+  <div class="card"><h2>Zones cardio</h2><span class="hint">FC visée affichée dans chaque séance : en % de la FC seuil (course ou vélo) si elle est connue, sinon en % de la FC max.</span>
+    <div class="md-z"><b></b><b>% FC seuil</b><b>% FC max</b>${INT.map(([k])=>`<span>${esc(lex(k))}</span>${["zfc","zfcm"].map(z=>`<span class="md-in"><input type="number" data-md="m.${z}.${k}.0" data-num value="${MD.m[z][k][0]}">–<input type="number" data-md="m.${z}.${k}.1" data-num value="${MD.m[z][k][1]}"></span>`).join("")}`).join("")}</div></div>`}
 function secSeances(){const T=MD.types;
   return`<div class="card"><h2>Séance de qualité par phase</h2><span class="hint">Une par semaine et par sport. Forme reconnue : « dont 3×8' seuil », « dont 6×(1' vite / 1' lent) » ; natation « 5×300 ». Intensités : tempo, seuil, allure course, vite.</span>
     ${Object.entries(SPQ).map(([sp,n])=>`<b class="md-sp">${n}</b>${PHQ.map((p,g)=>`<label class="md-q"><span>${p}</span><input data-md="q.${sp}.${g}" list="md-l-${sp}" value="${esc(MD.q[sp][g])}"><small data-md-prev="q.${sp}.${g}">${esc(avecCfg(MD,()=>clair(`${sp} 45' ${sp==="N"?": ":""}${MD.q[sp][g]}`)))}</small></label>`).join("")}`).join("")}
@@ -664,11 +688,18 @@ function secSeances(){const T=MD.types;
   <div class="card"><h2>Semaine de l'objectif</h2><span class="hint">Les 3 dernières séances avant le jour J (texte complet).</span>${["J-3","J-2","J-1"].map((j,i)=>`<label class="md-q"><span>${j}</span>${ligneTxt("fin."+i)}<small data-md-prev="fin.${i}">${esc(avecCfg(MD,()=>clair(MD.fin[i])))}</small></label>`).join("")}</div>
   <div class="card"><div class="en-ttl"><h2>Bibliothèque de séances types</h2><span class="pill">${T.length}</span></div><span class="hint">À glisser dans le calendrier d'un athlète, et proposées pour la séance de qualité.</span>
     ${T.map((t,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`types.${i}.nom`,"Nom")}${suppr("types."+i)}</div>
-      <div class="md-type-g"><select data-md="types.${i}.s">${SPT.map(([k,l])=>`<option value="${k}"${t.s===k?" selected":""}>${l}</option>`).join("")}</select><label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d}">min</label><label class="md-ck"><input type="checkbox" data-md="types.${i}.cle" data-bool${t.cle?" checked":""}> clé</label></div>
-      ${ligneTxt(`types.${i}.c`,"Contenu : EF, dont 3×8' seuil…")}<small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small></div>`).join("")}
+      <div class="md-type-g"><select data-md="types.${i}.s">${SPT.map(([k,l])=>`<option value="${k}"${t.s===k?" selected":""}>${l}</option>`).join("")}</select>${t.st?`<span class="md-in">${totType(t)} min au total</span>`:`<label class="md-in"><input type="number" data-md="types.${i}.d" data-num value="${t.d}">min</label>`}<label class="md-ck"><input type="checkbox" data-md="types.${i}.cle" data-bool${t.cle?" checked":""}> clé</label><label class="md-ck"><input type="checkbox" data-md="types.${i}.st" data-bool data-md-re${t.st?" checked":""}> construite</label></div>
+      ${t.st?`<div class="md-st"><label>Échauffement<span class="md-in"><input type="number" data-md="types.${i}.ech" data-num value="${t.ech??15}">min</span></label>
+        <label>Répétitions<span class="md-in"><input type="number" data-md="types.${i}.n" data-num value="${t.n??1}">× <small>(1 = continu)</small></span></label>
+        <label>Durée de l'effort<span class="md-in"><input type="number" data-md="types.${i}.w" data-num value="${t.w??20}">min</span></label>
+        <label>Intensité<select data-md="types.${i}.i">${INT.map(([k,l])=>`<option value="${k}"${(t.i||"EF")===k?" selected":""}>${esc(lex(k)||l)}</option>`).join("")}</select></label>
+        <label>Récup entre<span class="md-in"><input type="number" data-md="types.${i}.r" data-num value="${t.r??2}">min</span></label>
+        <label>Retour au calme<span class="md-in"><input type="number" data-md="types.${i}.rac" data-num value="${t.rac??10}">min</span></label></div>`:ligneTxt(`types.${i}.c`,"Contenu : EF, dont 3×8' seuil…")}
+      <small data-md-prev="types.${i}">${esc(avecCfg(MD,()=>clair(txtType(t))))}</small></div>`).join("")}
+    <span class="hint">« Construite » : tu fixes l'échauffement, l'effort et le retour au calme ; les allures et FC se calculent pour chaque athlète depuis ses repères (pourcentages dans Règles › Zones cardio).</span>
     <button type="button" class="btn sec" data-md-add="types">+ Séance type</button></div>`}
-function secInd(){return`<div class="card"><h2>Indicateurs des athlètes</h2><span class="hint">Repères chroniques ou spécifiques (VMA, FC, FTP…). Ils apparaissent dans la fiche de l'athlète › Paramétrage › Repères, et dans son onglet Entraînement.</span>
-  ${MD.ind.map((x,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`ind.${i}.nom`,"Nom")}${suppr("ind."+i)}</div><div class="md-type-g">${ligneTxt(`ind.${i}.u`,"Unité")}${ligneTxt(`ind.${i}.aide`,"Comment le mesurer")}</div></div>`).join("")}
+function secInd(){return`<div class="card"><h2>Indicateurs des athlètes</h2><span class="hint">Repères chroniques ou spécifiques. Fiche de l'athlète › Paramétrage › Repères, et son onglet Entraînement (bouton ? = le test). VMA, FC seuil, FC max, CSS et rythme d'objectif servent au calcul des allures et FC des séances.</span>
+  ${MD.ind.map((x,i)=>`<div class="md-type"><div class="md-type-h">${ligneTxt(`ind.${i}.nom`,"Nom")}${suppr("ind."+i)}</div><div class="md-type-g">${ligneTxt(`ind.${i}.u`,"Unité")}</div>${ligneTxt(`ind.${i}.aide`,"Le test à faire (affiché avec le bouton ?)",true)}</div>`).join("")}
   <button type="button" class="btn sec" data-md-add="ind">+ Indicateur</button></div>
   <div class="card"><h2>Allures utilisées pour les séances</h2><span class="hint">Toujours présentes dans la fiche : vélo endurance / à fond, VMA, course endurance / 5 km, natation endurance / 400 m. Les autres allures (tempo, seuil…) en sont déduites (onglet Règles › Allures).</span></div>`}
 function secMots(){return`<div class="card"><h2>Lexique</h2><span class="hint">Terme = mot utilisé dans les séances. Mot affiché et explication = ce que lit l'athlète (bouton i).</span>
@@ -695,11 +726,11 @@ function barreH(){return mdSale()?`<span><b>Modifications non enregistrées</b><
 function mdMaj(){const b=$("#md-bar");if(b){b.className="md-bar"+(mdSale()?" sale":"");b.innerHTML=barreH()}const x=$("#md-ex");if(x)x.innerHTML=exempleH();
   document.querySelectorAll("[data-md-prev]").forEach(el=>{const p=el.dataset.mdPrev;el.textContent=avecCfg(MD,()=>/^types\.\d+$/.test(p)?clair(txtType(getP(MD,p))):/^q\./.test(p)?clair(`${p.split(".")[1]} 45' ${p.split(".")[1]==="N"?": ":""}${getP(MD,p)}`):clair(getP(MD,p)||""))});
   const t=document.querySelector('[data-en-top="modele"]');if(t)t.textContent="Mon modèle"+(mdSale()?" •":"")}
-const NEUF={types:()=>({nom:"Nouvelle séance",s:"CAP",d:45,c:"EF",cle:false}),ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["terme","mot affiché","explication"],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
+const NEUF={types:()=>({nom:"Nouvelle séance",s:"CAP",d:45,c:"EF",cle:false,st:true,ech:15,n:3,w:8,i:"seuil",r:2,rac:10}),ind:()=>({id:"i"+Date.now().toString(36),nom:"Nouvel indicateur",u:"",aide:""}),glo:()=>["terme","mot affiché","explication"],grades:()=>["Nouveau grade",(MD.grades.at(-1)?.[1]||0)+800],badges:()=>({n:"Nouveau badge",t:"velo",v:150}),habits:()=>({id:"h"+Date.now().toString(36),n:"Nouveau réflexe",ic:"fruit"}),citations:()=>""};
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;
   if(t.dataset.md!==undefined){let v=t.dataset.bool!==undefined?t.checked:t.dataset.num!==undefined?(t.value===""?null:+t.value):t.value;if(v===null)return;setP(MD,t.dataset.md,v);t.closest(".md-row")?.classList.toggle("md-mod",v!==getP(CFG,t.dataset.md));return mdMaj()}
   if(t.dataset.mdxH!==undefined){MDX.h=+t.value;const v=$("#md-h-v");if(v)v.textContent=dec(MDX.h)+" h"}});
-document.addEventListener("change",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;if(t.dataset.mdxH!==undefined)return mdMaj();if(t.dataset.md===undefined)return;if(t.tagName==="SELECT"||t.type==="checkbox"){setP(MD,t.dataset.md,t.dataset.bool!==undefined?t.checked:t.value);mdMaj()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest("#coach")||!MD)return;if(t.dataset.mdxH!==undefined)return mdMaj();if(t.dataset.md===undefined)return;if(t.tagName==="SELECT"||t.type==="checkbox"){setP(MD,t.dataset.md,t.dataset.bool!==undefined?t.checked:t.value);if(t.dataset.mdRe!==undefined)return E.renderCoach();mdMaj()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!b.closest("#coach")||!MD)return;const d=b.dataset,re=()=>E.renderCoach();
   if(d.mdSec){MDX.sec=d.mdSec;return re()}
   if(d.mdxObj){MDX.obj=d.mdxObj;MDX.wk=null;return mdMaj()}if(d.mdxNiv){MDX.niv=d.mdxNiv;return mdMaj()}if(d.mdxWk!==undefined){MDX.wk=+d.mdxWk;return mdMaj()}
@@ -716,6 +747,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
     try{await sauverCfg();for(const a of D.ath){const r=(a.reflexes||[]).map(rid);if(r.some(k=>parti.includes(k))){a.reflexes=r.filter(k=>!parti.includes(k));sb.from("entrainement_athletes").update({reflexes:a.reflexes}).eq("membre_id",a.membre_id).then(()=>{})}}
       MD=null;toast("Modèle enregistré : il servira au prochain plan généré");re()}catch(er){CFG=ancien;appliquerMsg();occupe(b,false)}}},true);
 
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-en-test]");if(!b)return;e.preventDefault();e.stopPropagation();const x=CFG.ind?.[+b.dataset.enTest];if(!x)return;
+  ouvrirPanel(`<div style="display:grid;gap:12px"><h2>${esc(x.nom)}${x.u?` <span class="hint">(${esc(x.u)})</span>`:""}</h2><p style="margin:0;line-height:1.5">${esc(x.aide||"Pas encore de test décrit.").replace(/\n/g,"<br>")}</p><button class="btn pri" data-close>OK</button></div>`)},true);
+async function supprimerPlan(id,tout){const ids=sesOf(id).map(s=>s.id);
+  await q(sb.from("demandes_seances").delete().eq("membre_id",id),"Demandes");await q(sb.from("ressentis").delete().eq("membre_id",id),"Ressentis");await q(sb.from("seances").delete().eq("membre_id",id),"Séances");
+  if(tout){await q(sb.from("reflexes_jours").delete().eq("membre_id",id),"Réflexes");await q(sb.from("objectifs").delete().eq("membre_id",id),"Objectifs");await q(sb.from("indisponibilites").delete().eq("membre_id",id),"Indisponibilités");await q(sb.from("entrainement_athletes").delete().eq("membre_id",id),"Athlète")}
+  else await statut(id,"brouillon");return ids.length}
+document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-en-delplan],[data-en-delath]");if(!b||!b.closest("#coach")||C.sel==null)return;e.stopPropagation();const tout=b.dataset.enDelath!==undefined,id=C.sel;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent=tout?`Toucher pour retirer ${prenomDe(id)} (définitif)`:"Toucher pour supprimer toutes les séances (définitif)";return}
+  occupe(b,true);try{const n=await supprimerPlan(id,tout);toast(tout?`${prenomDe(id)} n'est plus suivi·e`:`Plan supprimé (${n} séance${n>1?"s":""})`);if(tout){C.sel=null;C.draft=null}else C.sub="obj";await rel()}catch(er){occupe(b,false)}},true);
 // =====================================================================
 // COACH › FICHE › CALENDRIER : glisser une séance type sur un jour, déplacer une séance, compteurs par semaine
 // =====================================================================
@@ -734,6 +774,7 @@ function coachCal(id){const t0=auj(),m0=C.cal||(C.cal=new Date(t0.getFullYear(),
     const e1=etat(tot,c?.min,Math.max(20,(c?.min||0)*.15)),e2=etat(l.length,c?.n,0),e3=etat(q,c?.q,0),ok=c&&[e1,e2,e3].every(x=>x==="ok");
     return[0,1,2,3,4,5,6].map(i=>{const d=addD(lun,i),di=iso(d),js=ses.filter(s=>s.date===di);return`<div class="cal-d${d.getMonth()!==m0.getMonth()?" hors":""}${di===iso(t0)?" auj":""}" data-cal-day="${di}"><span class="cal-n">${d.getDate()}</span>${js.map(s=>`<button type="button" draggable="true" class="cal-s${s.cle?" cle":""}" data-cal-ses="${s.id}" style="--c:${SPC[spDe(s.texte)]}" title="${esc(clair(s.texte))}">${/OBJECTIF/.test(s.texte)?"Obj.":`${{CAP:"C",V:"V",HT:"HT",N:"N",Renfo:"R"}[spDe(s.texte)]||""} ${fm(s.duree||0)}`}</button>`).join("")}</div>`}).join("")
     +`<div class="cal-c ${c?ok?"ok":"ko":""}"><span>${c?`${ok?"✓":"!"} ${esc(phn(c.ph))}`:"Hors plan"}</span><span class="${e1}">${fm(tot)}${c?` / ${fm(c.min)}`:""}</span><span class="${e2}">${l.length}${c?` / ${c.n}`:""} séance${l.length>1?"s":""}</span><span class="${e3}">${q}${c?` / ${c.q}`:""} qualité</span></div>`}).join("")}</div>
+  <button type="button" class="btn sec" data-cal-types>Créer ou modifier mes séances types ›</button>
   <span class="hint">Compteurs : réalisé dans le calendrier / prévu par le modèle pour cette semaine. ✓ quand le temps (à 15 % près), le nombre de séances et de séances de qualité correspondent. Touche une séance pour la modifier ou la supprimer.</span>`}
 async function poserType(id,i,date){const t=CFG.types[i];if(!t)return;const tx=txtType(t),ph=sesOf(id).find(s=>monday(pd(s.date))-monday(pd(date))===0&&s.phase)?.phase||"";
   try{await q(sb.from("seances").insert({membre_id:id,date,texte:tx,duree:dur(tx)||+t.d||0,effort:effort(tx),cle:!!t.cle,phase:ph,modifiee:true}),"Séance");await marquerModifie(id);toast(`${t.nom} : ${fdl(pd(date))}`);rel()}catch(e){}}
@@ -743,7 +784,8 @@ document.addEventListener("dragover",e=>{const d=e.target.closest?.("[data-cal-d
 document.addEventListener("dragleave",e=>{const d=e.target.closest?.("[data-cal-day]");if(d&&!d.contains(e.relatedTarget))d.classList.remove("vise")});
 document.addEventListener("drop",e=>{const d=e.target.closest?.("[data-cal-day]");if(!d||C.sel==null)return;e.preventDefault();d.classList.remove("vise");const v=e.dataTransfer.getData("text/plain");
   if(v.startsWith("t:"))poserType(C.sel,+v.slice(2),d.dataset.calDay);else if(v.startsWith("s:"))deplacer(C.sel,v.slice(2),d.dataset.calDay)});
-document.addEventListener("click",e=>{if(!e.target.closest("#coach")||C.sub!=="cal")return;const b=e.target.closest("[data-cal-type],[data-cal-ses],[data-cal-m],[data-cal-day]");if(!b)return;e.stopPropagation();
+document.addEventListener("click",e=>{if(!e.target.closest("#coach")||C.sub!=="cal")return;const b=e.target.closest("[data-cal-types],[data-cal-type],[data-cal-ses],[data-cal-m],[data-cal-day]");if(!b)return;e.stopPropagation();
+  if(b.dataset.calTypes!==undefined){C.top="modele";MDX.sec="seances";E.renderCoach();return scrollTo(0,0)}
   if(b.dataset.calM){C.cal=new Date(C.cal.getFullYear(),C.cal.getMonth()+(+b.dataset.calM),1);return E.renderCoach()}
   if(b.dataset.calType!==undefined){const i=+b.dataset.calType;C.pick=C.pick===i?null:i;return E.renderCoach()}
   if(b.dataset.calSes)return editerSeance(C.sel,b.dataset.calSes);
@@ -768,10 +810,15 @@ function echelle(s){const G=[...CFG.grades].sort((a,b)=>a[1]-b[1]),{g,n}=grade(s
   return`<div class="en-lad" style="--n:${G.length}"><div class="en-form">Assiduité + sommeil + nutrition <b>= performance et progrès</b></div><div class="en-lad-b">${G.map((x,i)=>`<span><i style="width:${i<k?100:i===k?Math.round(100*f):0}%"></i></span>`).join("")}</div>
   <div class="en-lad-l">${G.map((x,i)=>`<span class="${i<k?"on":i===k?"cur":""}">${esc(x[0])}<small>${x[1]} pts</small></span>`).join("")}</div>
   <span class="hint"><b style="color:var(--ink)">${s.xp} pts</b>${n?` | ${n[1]-s.xp} pts avant ${esc(n[0])}`:" | grade maximum"} | série de ${s.streak} semaine${s.streak>1?"s":""} pleine${s.streak>1?"s":""}</span></div>`}
-function jourSeances(id){const t=iso(auj()),l=sesOf(id),td=l.filter(s=>s.date===t).sort((p,q)=>/^Renfo/.test(p.texte)-/^Renfo/.test(q.texte)),nx=l.find(s=>s.date>t);return{td,nx,se:td[A.si]||td[0]}}
-function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[...s.fx].reverse().find(x=>x.f)?.f,cit=citationDuJour();
-  let h=cit?`<div class="en-cit"><span>Citation du jour</span><p>${esc(cit)}</p></div>`:"";h+=`<div class="card">`;if(td.length>1)h+=`<div class="en-tabs">${td.map((x,i)=>`<button data-en-si="${i}" aria-selected="${x===se}">${esc(disc(x.texte))}${momentDe(id,x)?" | "+momentDe(id,x):""}</button>`).join("")}</div>`;if(!se)h+=`<span class="sect">${fdl(auj())}</span><h2>Repos</h2><span class="hint">Récupère bien.</span>`;
-  else{h+=`<span class="sect">${fdl(auj())}${momentDe(id,se)?" | "+momentDe(id,se):""} | ${disc(se.texte)} | effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2><button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
+function jourSeances(id){const t=iso(auj()),l=sesOf(id),p=A.past!=null&&l.find(s=>s.id==A.past);if(p)return{td:[p],nx:l.find(s=>s.date>t),se:p};const td=l.filter(s=>s.date===t).sort((p,q)=>/^Renfo/.test(p.texte)-/^Renfo/.test(q.texte)),nx=l.find(s=>s.date>t);return{td,nx,se:td[A.si]||td[0]}}
+// Séances des 2 derniers jours sans ressenti : l'athlète peut encore les valider
+const aValider=id=>{const t=iso(auj()),t2=iso(addD(auj(),-2));return sesOf(id).filter(s=>s.date>=t2&&s.date<t&&s.duree>0&&!/OBJECTIF/.test(s.texte)&&!resOf(s.id))};
+function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[...s.fx].reverse().find(x=>x.f)?.f,cit=citationDuJour(),av=A.past!=null?[]:aValider(id);
+  let h=cit&&A.past==null?`<div class="en-cit"><span>Citation du jour</span><p>${esc(cit)}</p></div>`:"";
+  if(av.length)h+=`<div class="card en-dem"><b>Oublié de valider ?</b><span class="hint">Tu peux encore donner ton ressenti sur les 2 derniers jours.</span><div style="display:grid;gap:6px">${av.map(x=>`<button class="btn sec" style="text-align:left" data-en-past="${x.id}">${fdl(pd(x.date))} | ${esc(clair(x.texte))}</button>`).join("")}</div></div>`;
+  if(A.past!=null)h+=`<button class="btn sec small" style="justify-self:start" data-en-auj>‹ Retour à aujourd'hui</button>`;
+  h+=`<div class="card">`;if(td.length>1)h+=`<div class="en-tabs">${td.map((x,i)=>`<button data-en-si="${i}" aria-selected="${x===se}">${esc(disc(x.texte))}${momentDe(id,x)?" | "+momentDe(id,x):""}</button>`).join("")}</div>`;if(!se)h+=`<span class="sect">${fdl(auj())}</span><h2>Repos</h2><span class="hint">Récupère bien.</span>`;
+  else{h+=`<span class="sect">${A.past!=null?"À valider | ":""}${fdl(pd(se.date))}${momentDe(id,se)?" | "+momentDe(id,se):""} | ${disc(se.texte)} | effort visé ${se.effort}/10</span><h2 style="text-transform:none">${esc(clair(se.texte))}</h2><button class="btn sec small" style="justify-self:start" data-en-sd="${se.id}">Détails, allures et lexique</button>`;
     if(r)h+=`<div class="en-res" style="border-color:${r.faite?FEU[r.feu][1]:"var(--muted)"}"><b>${r.faite?FEU[r.feu][0]+(r.duree_reelle!=null&&r.duree_reelle<se.duree?` | fait ${fm(r.duree_reelle)} sur ${fm(se.duree)}`:"")+(r.km?` | ${String(r.km).replace(".",",")} km`:""):"Pas faite"}</b> | ${r.raison?`Raison : ${RLAB[r.raison].toLowerCase()}. `:""}${r.faite&&["rouge","orange"].includes(r.feu)?FEU[r.feu][2]:r.raison?RMSG[r.raison]:r.faite?FEU[r.feu][2]:"On ne rattrape pas."}</div><button class="btn sec small" style="justify-self:start" data-en-redo>Modifier mon ressenti</button>`;
     else if(A.phase==="action")h+=`${A.mode==="partiel"?`<label>Durée faite (min) sur ${se.duree}<input type="number" min="5" step="5" max="${se.duree}" value="${A.dmin}" data-en-dmin></label><label>Pourquoi moins que prévu ?</label>${chipsH(RAISONS,v=>A.raison===v,"data-en-rs")}`:""}<label>Distance (km, facultatif)<input type="number" min="0" step="0.1" inputmode="decimal" value="${A.km}" data-en-km></label><label>Effort ressenti : ${A.rpe}/10<input type="range" min="1" max="10" value="${A.rpe}" data-en-rpe></label>
       <label>Fatigue générale</label>${chipsH([[1,"1 fraîche"],[2,"2"],[3,"3"],[4,"4"],[5,"5 vidée"]],v=>A.c.fatigue==v,"data-en-fat")}
@@ -783,7 +830,7 @@ function aToday(id,s){const{td,nx,se}=jourSeances(id),r=se&&resOf(se.id),lastF=[
   if(nx){const{t,pq}=adaptSuite(nx,r,se);h+=`<div class="card"><span class="sect">Prochaine séance | ${fdl(pd(nx.date))}${t!==nx.texte?" | adaptée":""}</span><b>${esc(clair(t))}</b>${t!==nx.texte?`<span class="hint">Prévu : ${esc(clair(nx.texte))} | ${esc(pq)}</span>`:""}<button class="btn sec small" style="justify-self:start" data-en-sd="${nx.id}">Détails ou empêchement</button></div>`}
   return h}
 // Repères de l'athlète (indicateurs remplis par le coach)
-const mesReperes=id=>{const al=athOf(id)?.allures||{},l=(CFG.ind||[]).filter(x=>al["i_"+(x.id||x.nom)]);return l.length?`<details class="card en-dem-l"><summary><h2>Mes repères</h2><span class="pill">${l.length}</span></summary><div class="en-pace" style="grid-template-columns:minmax(0,1fr) auto">${l.map(x=>`<b>${esc(x.nom)}</b><span>${esc(al["i_"+(x.id||x.nom)])} ${esc(x.u||"")}</span>`).join("")}</div></details>`:""};
+const mesReperes=id=>{const al=athOf(id)?.allures||{},l=(CFG.ind||[]).filter(x=>al[indKey(x)]);return l.length?`<details class="card en-dem-l"><summary><h2>Mes repères</h2><span class="pill">${l.length}</span></summary><div class="en-pace" style="grid-template-columns:minmax(0,1fr) auto auto">${l.map(x=>`<b>${esc(x.nom)}</b><span>${esc(al[indKey(x)])} ${esc(x.u||"")}</span>${x.aide?`<button type="button" class="en-i" data-en-test="${CFG.ind.indexOf(x)}" aria-label="Comment faire le test">?</button>`:"<span></span>"}`).join("")}</div></details>`:""};
 function aPlan(id){const W=semaines(id),TW=suiviDe(id).TW,t=iso(auj()),dm=demOf(id).slice(0,4);if(!W.length)return`<div class="card"><p class="hint" style="margin:0">Ton coach n'a pas encore publié ton plan.</p></div>`;
   return`<div class="card"><div class="en-ttl"><h2>Mes semaines</h2><button class="en-i" data-en-info="aplan">?</button></div><div class="en-fig" style="min-height:200px"><svg id="en-avol"></svg></div>
   <div class="en-leg">${[["Base","var(--wash)"],["Base 2","#d9cdb8"],["Spécifique","var(--warn)"],["Récup","var(--ok-soft)"],["Affûtage","#2b5f8a"],["Course","var(--red)"]].map(([n,c])=>`<span><i style="background:${c}"></i>${phn(n)}</span>`).join("")}<span><b style="color:var(--red)">✕</b> objectif</span><button class="en-i" style="width:24px;height:24px;min-width:24px;font-size:12px" data-en-info="phases">?</button></div>
@@ -827,13 +874,14 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#entrainement"
   if(E.apercu!=null&&("enSend" in d||"enSkipok" in d||"enRedo" in d||d.enHab!==undefined))return toast("Aperçu : rien n'est enregistré");
   if(d.enA){A.sub=d.enA;return re()}if(d.enInfo)return info(d.enInfo);
   if(d.enSi){A.si=+d.enSi;A.phase="signal";return re()}
+  if(d.enPast){A.past=d.enPast;A.phase="signal";scrollTo(0,0);return re()}if("enAuj" in d){A.past=null;A.phase="signal";return re()}
   const se=jourSeances(id).se;
   if("enDone" in d||"enPart" in d){A.phase="action";A.mode="enPart" in d?"partiel":"complet";A.raison=null;if(se)A.dmin=Math.round(se.duree/2/5)*5;A.km="";moveTok(0);return re()}
   if("enSkip" in d&&se){A.phase="skip";A.raison=null;return re()}if("enCancel" in d){A.phase="signal";return re()}if(d.enRs){A.raison=A.raison===d.enRs?null:d.enRs;return re()}
-  if("enSkipok" in d&&se){try{await ressenti(id,se,false);A.phase="envie";moveTok(Math.PI)}catch(er){}return re()}
+  if("enSkipok" in d&&se){try{await ressenti(id,se,false);A.phase="envie";moveTok(Math.PI);if(A.past!=null){A.past=null;A.phase="signal";toast("Séance validée")}}catch(er){}return re()}
   if("enRedo" in d&&se){A.phase="action";D.res=D.res.filter(r=>r.seance_id!==se.id);return re()}
   if(d.enFat){A.c.fatigue=+d.enFat;return re()}if(d.enSl){A.c.sommeil=d.enSl;return re()}if(d.enPain){A.c.douleur=d.enPain==="1";return re()}
-  if("enSend" in d&&se){occupe(b,true);try{const r=await ressenti(id,se,true);A.phase="reward";moveTok(Math.PI/2);toast(`${FEU[r.feu][0]} | +${xpOf(se,r.duree_reelle??se.duree)} pts`);setTimeout(()=>{A.phase="envie";moveTok(Math.PI)},1200)}catch(er){occupe(b,false)}return re()}
+  if("enSend" in d&&se){occupe(b,true);try{const r=await ressenti(id,se,true);A.phase="reward";moveTok(Math.PI/2);toast(`${FEU[r.feu][0]} | +${xpOf(se,r.duree_reelle??se.duree)} pts`);if(A.past!=null){A.past=null;A.phase="signal"}else setTimeout(()=>{A.phase="envie";moveTok(Math.PI)},1200)}catch(er){occupe(b,false)}return re()}
   if(d.enUnit){A.unit=d.enUnit;return re()}if(d.enDt){A.dt=+d.enDt;return re()}if(d.enSd)return ouvrirSeance(id,+d.enSd);
   if(d.enHab!==undefined){const k=d.enHab,j=iso(auj()),ex=D.ref.find(r=>r.membre_id===id&&r.ref===k&&r.jour===j);
     try{if(ex){await q(sb.from("reflexes_jours").delete().eq("membre_id",id).eq("jour",j).eq("ref",k),"Réflexe");D.ref=D.ref.filter(r=>r!==ex)}else{const r={membre_id:id,jour:j,ref:k};await q(sb.from("reflexes_jours").upsert(r),"Réflexe");D.ref.push(r)}}catch(er){}return re()}},true);
